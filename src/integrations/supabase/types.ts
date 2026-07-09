@@ -14,16 +14,457 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      app_settings: {
+        Row: {
+          fx_rate_ngn_per_usd: number
+          fx_rate_updated_at: string | null
+          id: number
+          jap_api_url: string
+          markup_multiplier: number
+          updated_at: string
+        }
+        Insert: {
+          fx_rate_ngn_per_usd?: number
+          fx_rate_updated_at?: string | null
+          id?: number
+          jap_api_url?: string
+          markup_multiplier?: number
+          updated_at?: string
+        }
+        Update: {
+          fx_rate_ngn_per_usd?: number
+          fx_rate_updated_at?: string | null
+          id?: number
+          jap_api_url?: string
+          markup_multiplier?: number
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      funding_requests: {
+        Row: {
+          amount: number
+          created_at: string
+          id: string
+          method: Database["public"]["Enums"]["funding_method"]
+          notes: string | null
+          reference: string | null
+          reviewed_at: string | null
+          reviewed_by: string | null
+          status: Database["public"]["Enums"]["funding_status"]
+          user_id: string
+        }
+        Insert: {
+          amount: number
+          created_at?: string
+          id?: string
+          method: Database["public"]["Enums"]["funding_method"]
+          notes?: string | null
+          reference?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          status?: Database["public"]["Enums"]["funding_status"]
+          user_id: string
+        }
+        Update: {
+          amount?: number
+          created_at?: string
+          id?: string
+          method?: Database["public"]["Enums"]["funding_method"]
+          notes?: string | null
+          reference?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          status?: Database["public"]["Enums"]["funding_status"]
+          user_id?: string
+        }
+        Relationships: []
+      }
+      orders: {
+        Row: {
+          created_at: string
+          error_message: string | null
+          id: string
+          last_synced_at: string | null
+          link: string
+          notes: string | null
+          price: number
+          provider: string | null
+          provider_order_id: string | null
+          provider_status: string | null
+          quantity: number
+          remains: number | null
+          service_id: string
+          start_count: number | null
+          status: Database["public"]["Enums"]["order_status"]
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          error_message?: string | null
+          id?: string
+          last_synced_at?: string | null
+          link: string
+          notes?: string | null
+          price: number
+          provider?: string | null
+          provider_order_id?: string | null
+          provider_status?: string | null
+          quantity: number
+          remains?: number | null
+          service_id: string
+          start_count?: number | null
+          status?: Database["public"]["Enums"]["order_status"]
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          error_message?: string | null
+          id?: string
+          last_synced_at?: string | null
+          link?: string
+          notes?: string | null
+          price?: number
+          provider?: string | null
+          provider_order_id?: string | null
+          provider_status?: string | null
+          quantity?: number
+          remains?: number | null
+          service_id?: string
+          start_count?: number | null
+          status?: Database["public"]["Enums"]["order_status"]
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "orders_service_id_fkey"
+            columns: ["service_id"]
+            isOneToOne: false
+            referencedRelation: "services"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      services: {
+        Row: {
+          category: string | null
+          created_at: string
+          description: string | null
+          id: string
+          is_active: boolean
+          max_quantity: number
+          min_quantity: number
+          name: string
+          platform: string
+          price_is_manual: boolean
+          price_per_unit: number
+          provider: string | null
+          provider_price_usd: number | null
+          provider_service_id: string | null
+        }
+        Insert: {
+          category?: string | null
+          created_at?: string
+          description?: string | null
+          id?: string
+          is_active?: boolean
+          max_quantity?: number
+          min_quantity?: number
+          name: string
+          platform: string
+          price_is_manual?: boolean
+          price_per_unit: number
+          provider?: string | null
+          provider_price_usd?: number | null
+          provider_service_id?: string | null
+        }
+        Update: {
+          category?: string | null
+          created_at?: string
+          description?: string | null
+          id?: string
+          is_active?: boolean
+          max_quantity?: number
+          min_quantity?: number
+          name?: string
+          platform?: string
+          price_is_manual?: boolean
+          price_per_unit?: number
+          provider?: string | null
+          provider_price_usd?: number | null
+          provider_service_id?: string | null
+        }
+        Relationships: []
+      }
+      transactions: {
+        Row: {
+          amount: number
+          created_at: string
+          description: string
+          id: string
+          related_funding_id: string | null
+          related_order_id: string | null
+          type: Database["public"]["Enums"]["txn_type"]
+          user_id: string
+        }
+        Insert: {
+          amount: number
+          created_at?: string
+          description: string
+          id?: string
+          related_funding_id?: string | null
+          related_order_id?: string | null
+          type: Database["public"]["Enums"]["txn_type"]
+          user_id: string
+        }
+        Update: {
+          amount?: number
+          created_at?: string
+          description?: string
+          id?: string
+          related_funding_id?: string | null
+          related_order_id?: string | null
+          type?: Database["public"]["Enums"]["txn_type"]
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "transactions_related_funding_id_fkey"
+            columns: ["related_funding_id"]
+            isOneToOne: false
+            referencedRelation: "funding_requests"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      user_roles: {
+        Row: {
+          created_at: string
+          id: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          role?: Database["public"]["Enums"]["app_role"]
+          user_id?: string
+        }
+        Relationships: []
+      }
+      wallets: {
+        Row: {
+          balance: number
+          created_at: string
+          currency: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          balance?: number
+          created_at?: string
+          currency?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          balance?: number
+          created_at?: string
+          currency?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      approve_funding: {
+        Args: { p_admin_id: string; p_funding_id: string }
+        Returns: {
+          amount: number
+          created_at: string
+          id: string
+          method: Database["public"]["Enums"]["funding_method"]
+          notes: string | null
+          reference: string | null
+          reviewed_at: string | null
+          reviewed_by: string | null
+          status: Database["public"]["Enums"]["funding_status"]
+          user_id: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "funding_requests"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      credit_wallet_paystack: {
+        Args: { p_amount: number; p_reference: string; p_user_id: string }
+        Returns: {
+          amount: number
+          created_at: string
+          id: string
+          method: Database["public"]["Enums"]["funding_method"]
+          notes: string | null
+          reference: string | null
+          reviewed_at: string | null
+          reviewed_by: string | null
+          status: Database["public"]["Enums"]["funding_status"]
+          user_id: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "funding_requests"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      has_role: {
+        Args: {
+          _role: Database["public"]["Enums"]["app_role"]
+          _user_id: string
+        }
+        Returns: boolean
+      }
+      partial_refund_order: {
+        Args: { p_order_id: string; p_reason: string; p_refund_amount: number }
+        Returns: {
+          created_at: string
+          error_message: string | null
+          id: string
+          last_synced_at: string | null
+          link: string
+          notes: string | null
+          price: number
+          provider: string | null
+          provider_order_id: string | null
+          provider_status: string | null
+          quantity: number
+          remains: number | null
+          service_id: string
+          start_count: number | null
+          status: Database["public"]["Enums"]["order_status"]
+          updated_at: string
+          user_id: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "orders"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      place_order: {
+        Args: {
+          p_link: string
+          p_quantity: number
+          p_service_id: string
+          p_user_id: string
+        }
+        Returns: {
+          created_at: string
+          error_message: string | null
+          id: string
+          last_synced_at: string | null
+          link: string
+          notes: string | null
+          price: number
+          provider: string | null
+          provider_order_id: string | null
+          provider_status: string | null
+          quantity: number
+          remains: number | null
+          service_id: string
+          start_count: number | null
+          status: Database["public"]["Enums"]["order_status"]
+          updated_at: string
+          user_id: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "orders"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      refund_order: {
+        Args: { p_order_id: string; p_reason: string }
+        Returns: {
+          created_at: string
+          error_message: string | null
+          id: string
+          last_synced_at: string | null
+          link: string
+          notes: string | null
+          price: number
+          provider: string | null
+          provider_order_id: string | null
+          provider_status: string | null
+          quantity: number
+          remains: number | null
+          service_id: string
+          start_count: number | null
+          status: Database["public"]["Enums"]["order_status"]
+          updated_at: string
+          user_id: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "orders"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      reject_funding: {
+        Args: { p_admin_id: string; p_funding_id: string; p_reason: string }
+        Returns: {
+          amount: number
+          created_at: string
+          id: string
+          method: Database["public"]["Enums"]["funding_method"]
+          notes: string | null
+          reference: string | null
+          reviewed_at: string | null
+          reviewed_by: string | null
+          status: Database["public"]["Enums"]["funding_status"]
+          user_id: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "funding_requests"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
     }
     Enums: {
-      [_ in never]: never
+      app_role: "admin" | "user"
+      funding_method:
+        | "paystack"
+        | "flutterwave"
+        | "bank_transfer"
+        | "crypto_usdt"
+      funding_status: "pending" | "approved" | "rejected"
+      order_status:
+        | "pending"
+        | "processing"
+        | "completed"
+        | "cancelled"
+        | "refunded"
+      txn_type: "credit" | "debit"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -150,6 +591,23 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      app_role: ["admin", "user"],
+      funding_method: [
+        "paystack",
+        "flutterwave",
+        "bank_transfer",
+        "crypto_usdt",
+      ],
+      funding_status: ["pending", "approved", "rejected"],
+      order_status: [
+        "pending",
+        "processing",
+        "completed",
+        "cancelled",
+        "refunded",
+      ],
+      txn_type: ["credit", "debit"],
+    },
   },
 } as const
