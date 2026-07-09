@@ -261,6 +261,7 @@ export type Database = {
       }
       services: {
         Row: {
+          avg_completion_time: string | null
           category: string | null
           created_at: string
           description: string | null
@@ -277,8 +278,12 @@ export type Database = {
           provider: string | null
           provider_price_usd: number | null
           provider_service_id: string | null
+          refill_days: number | null
+          refill_type: Database["public"]["Enums"]["refill_type"]
+          supports_drip_feed: boolean
         }
         Insert: {
+          avg_completion_time?: string | null
           category?: string | null
           created_at?: string
           description?: string | null
@@ -295,8 +300,12 @@ export type Database = {
           provider?: string | null
           provider_price_usd?: number | null
           provider_service_id?: string | null
+          refill_days?: number | null
+          refill_type?: Database["public"]["Enums"]["refill_type"]
+          supports_drip_feed?: boolean
         }
         Update: {
+          avg_completion_time?: string | null
           category?: string | null
           created_at?: string
           description?: string | null
@@ -313,6 +322,9 @@ export type Database = {
           provider?: string | null
           provider_price_usd?: number | null
           provider_service_id?: string | null
+          refill_days?: number | null
+          refill_type?: Database["public"]["Enums"]["refill_type"]
+          supports_drip_feed?: boolean
         }
         Relationships: []
       }
@@ -648,6 +660,7 @@ export type Database = {
         | "completed"
         | "cancelled"
         | "refunded"
+      refill_type: "no_refill" | "refill" | "non_drop"
       txn_type: "credit" | "debit"
     }
     CompositeTypes: {
@@ -792,6 +805,7 @@ export const Constants = {
         "cancelled",
         "refunded",
       ],
+      refill_type: ["no_refill", "refill", "non_drop"],
       txn_type: ["credit", "debit"],
     },
   },
