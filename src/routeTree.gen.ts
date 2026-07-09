@@ -10,9 +10,18 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as McpRouteImport } from './routes/mcp'
+import { Route as ControlPanelRouteImport } from './routes/control-panel'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as ControlPanelIndexRouteImport } from './routes/control-panel.index'
+import { Route as ControlPanelSettingsRouteImport } from './routes/control-panel.settings'
+import { Route as ControlPanelServicesRouteImport } from './routes/control-panel.services'
+import { Route as ControlPanelOrdersRouteImport } from './routes/control-panel.orders'
+import { Route as ControlPanelFinancialsRouteImport } from './routes/control-panel.financials'
+import { Route as ControlPanelCustomersRouteImport } from './routes/control-panel.customers'
+import { Route as ControlPanelAuditRouteImport } from './routes/control-panel.audit'
+import { Route as ControlPanelAlertsRouteImport } from './routes/control-panel.alerts'
 import { Route as AuthenticatedWalletRouteImport } from './routes/_authenticated/wallet'
 import { Route as AuthenticatedServicesRouteImport } from './routes/_authenticated/services'
 import { Route as AuthenticatedOrdersRouteImport } from './routes/_authenticated/orders'
@@ -30,6 +39,11 @@ const McpRoute = McpRouteImport.update({
   path: '/mcp',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ControlPanelRoute = ControlPanelRouteImport.update({
+  id: '/control-panel',
+  path: '/control-panel',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AuthRoute = AuthRouteImport.update({
   id: '/auth',
   path: '/auth',
@@ -43,6 +57,46 @@ const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
+} as any)
+const ControlPanelIndexRoute = ControlPanelIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => ControlPanelRoute,
+} as any)
+const ControlPanelSettingsRoute = ControlPanelSettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
+  getParentRoute: () => ControlPanelRoute,
+} as any)
+const ControlPanelServicesRoute = ControlPanelServicesRouteImport.update({
+  id: '/services',
+  path: '/services',
+  getParentRoute: () => ControlPanelRoute,
+} as any)
+const ControlPanelOrdersRoute = ControlPanelOrdersRouteImport.update({
+  id: '/orders',
+  path: '/orders',
+  getParentRoute: () => ControlPanelRoute,
+} as any)
+const ControlPanelFinancialsRoute = ControlPanelFinancialsRouteImport.update({
+  id: '/financials',
+  path: '/financials',
+  getParentRoute: () => ControlPanelRoute,
+} as any)
+const ControlPanelCustomersRoute = ControlPanelCustomersRouteImport.update({
+  id: '/customers',
+  path: '/customers',
+  getParentRoute: () => ControlPanelRoute,
+} as any)
+const ControlPanelAuditRoute = ControlPanelAuditRouteImport.update({
+  id: '/audit',
+  path: '/audit',
+  getParentRoute: () => ControlPanelRoute,
+} as any)
+const ControlPanelAlertsRoute = ControlPanelAlertsRouteImport.update({
+  id: '/alerts',
+  path: '/alerts',
+  getParentRoute: () => ControlPanelRoute,
 } as any)
 const AuthenticatedWalletRoute = AuthenticatedWalletRouteImport.update({
   id: '/wallet',
@@ -108,6 +162,7 @@ const ApiPublicHooksPaystackRoute = ApiPublicHooksPaystackRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
+  '/control-panel': typeof ControlPanelRouteWithChildren
   '/mcp': typeof McpRoute
   '/.mcp/list-tools': typeof Char91DotmcpChar93ListToolsRoute
   '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
@@ -116,6 +171,14 @@ export interface FileRoutesByFullPath {
   '/orders': typeof AuthenticatedOrdersRoute
   '/services': typeof AuthenticatedServicesRoute
   '/wallet': typeof AuthenticatedWalletRoute
+  '/control-panel/alerts': typeof ControlPanelAlertsRoute
+  '/control-panel/audit': typeof ControlPanelAuditRoute
+  '/control-panel/customers': typeof ControlPanelCustomersRoute
+  '/control-panel/financials': typeof ControlPanelFinancialsRoute
+  '/control-panel/orders': typeof ControlPanelOrdersRoute
+  '/control-panel/services': typeof ControlPanelServicesRoute
+  '/control-panel/settings': typeof ControlPanelSettingsRoute
+  '/control-panel/': typeof ControlPanelIndexRoute
   '/.mcp/invoke-tool/$tool': typeof Char91DotmcpChar93InvokeToolToolRoute
   '/api/public/hooks/paystack': typeof ApiPublicHooksPaystackRoute
   '/api/public/hooks/sync-orders': typeof ApiPublicHooksSyncOrdersRoute
@@ -132,6 +195,14 @@ export interface FileRoutesByTo {
   '/orders': typeof AuthenticatedOrdersRoute
   '/services': typeof AuthenticatedServicesRoute
   '/wallet': typeof AuthenticatedWalletRoute
+  '/control-panel/alerts': typeof ControlPanelAlertsRoute
+  '/control-panel/audit': typeof ControlPanelAuditRoute
+  '/control-panel/customers': typeof ControlPanelCustomersRoute
+  '/control-panel/financials': typeof ControlPanelFinancialsRoute
+  '/control-panel/orders': typeof ControlPanelOrdersRoute
+  '/control-panel/services': typeof ControlPanelServicesRoute
+  '/control-panel/settings': typeof ControlPanelSettingsRoute
+  '/control-panel': typeof ControlPanelIndexRoute
   '/.mcp/invoke-tool/$tool': typeof Char91DotmcpChar93InvokeToolToolRoute
   '/api/public/hooks/paystack': typeof ApiPublicHooksPaystackRoute
   '/api/public/hooks/sync-orders': typeof ApiPublicHooksSyncOrdersRoute
@@ -142,6 +213,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/auth': typeof AuthRoute
+  '/control-panel': typeof ControlPanelRouteWithChildren
   '/mcp': typeof McpRoute
   '/.mcp/list-tools': typeof Char91DotmcpChar93ListToolsRoute
   '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
@@ -150,6 +222,14 @@ export interface FileRoutesById {
   '/_authenticated/orders': typeof AuthenticatedOrdersRoute
   '/_authenticated/services': typeof AuthenticatedServicesRoute
   '/_authenticated/wallet': typeof AuthenticatedWalletRoute
+  '/control-panel/alerts': typeof ControlPanelAlertsRoute
+  '/control-panel/audit': typeof ControlPanelAuditRoute
+  '/control-panel/customers': typeof ControlPanelCustomersRoute
+  '/control-panel/financials': typeof ControlPanelFinancialsRoute
+  '/control-panel/orders': typeof ControlPanelOrdersRoute
+  '/control-panel/services': typeof ControlPanelServicesRoute
+  '/control-panel/settings': typeof ControlPanelSettingsRoute
+  '/control-panel/': typeof ControlPanelIndexRoute
   '/.mcp/invoke-tool/$tool': typeof Char91DotmcpChar93InvokeToolToolRoute
   '/api/public/hooks/paystack': typeof ApiPublicHooksPaystackRoute
   '/api/public/hooks/sync-orders': typeof ApiPublicHooksSyncOrdersRoute
@@ -160,6 +240,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/auth'
+    | '/control-panel'
     | '/mcp'
     | '/.mcp/list-tools'
     | '/.well-known/oauth-protected-resource'
@@ -168,6 +249,14 @@ export interface FileRouteTypes {
     | '/orders'
     | '/services'
     | '/wallet'
+    | '/control-panel/alerts'
+    | '/control-panel/audit'
+    | '/control-panel/customers'
+    | '/control-panel/financials'
+    | '/control-panel/orders'
+    | '/control-panel/services'
+    | '/control-panel/settings'
+    | '/control-panel/'
     | '/.mcp/invoke-tool/$tool'
     | '/api/public/hooks/paystack'
     | '/api/public/hooks/sync-orders'
@@ -184,6 +273,14 @@ export interface FileRouteTypes {
     | '/orders'
     | '/services'
     | '/wallet'
+    | '/control-panel/alerts'
+    | '/control-panel/audit'
+    | '/control-panel/customers'
+    | '/control-panel/financials'
+    | '/control-panel/orders'
+    | '/control-panel/services'
+    | '/control-panel/settings'
+    | '/control-panel'
     | '/.mcp/invoke-tool/$tool'
     | '/api/public/hooks/paystack'
     | '/api/public/hooks/sync-orders'
@@ -193,6 +290,7 @@ export interface FileRouteTypes {
     | '/'
     | '/_authenticated'
     | '/auth'
+    | '/control-panel'
     | '/mcp'
     | '/.mcp/list-tools'
     | '/.well-known/oauth-protected-resource'
@@ -201,6 +299,14 @@ export interface FileRouteTypes {
     | '/_authenticated/orders'
     | '/_authenticated/services'
     | '/_authenticated/wallet'
+    | '/control-panel/alerts'
+    | '/control-panel/audit'
+    | '/control-panel/customers'
+    | '/control-panel/financials'
+    | '/control-panel/orders'
+    | '/control-panel/services'
+    | '/control-panel/settings'
+    | '/control-panel/'
     | '/.mcp/invoke-tool/$tool'
     | '/api/public/hooks/paystack'
     | '/api/public/hooks/sync-orders'
@@ -211,6 +317,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   AuthRoute: typeof AuthRoute
+  ControlPanelRoute: typeof ControlPanelRouteWithChildren
   McpRoute: typeof McpRoute
   Char91DotmcpChar93ListToolsRoute: typeof Char91DotmcpChar93ListToolsRoute
   Char91DotwellKnownChar93OauthProtectedResourceRoute: typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
@@ -227,6 +334,13 @@ declare module '@tanstack/react-router' {
       path: '/mcp'
       fullPath: '/mcp'
       preLoaderRoute: typeof McpRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/control-panel': {
+      id: '/control-panel'
+      path: '/control-panel'
+      fullPath: '/control-panel'
+      preLoaderRoute: typeof ControlPanelRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/auth': {
@@ -249,6 +363,62 @@ declare module '@tanstack/react-router' {
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/control-panel/': {
+      id: '/control-panel/'
+      path: '/'
+      fullPath: '/control-panel/'
+      preLoaderRoute: typeof ControlPanelIndexRouteImport
+      parentRoute: typeof ControlPanelRoute
+    }
+    '/control-panel/settings': {
+      id: '/control-panel/settings'
+      path: '/settings'
+      fullPath: '/control-panel/settings'
+      preLoaderRoute: typeof ControlPanelSettingsRouteImport
+      parentRoute: typeof ControlPanelRoute
+    }
+    '/control-panel/services': {
+      id: '/control-panel/services'
+      path: '/services'
+      fullPath: '/control-panel/services'
+      preLoaderRoute: typeof ControlPanelServicesRouteImport
+      parentRoute: typeof ControlPanelRoute
+    }
+    '/control-panel/orders': {
+      id: '/control-panel/orders'
+      path: '/orders'
+      fullPath: '/control-panel/orders'
+      preLoaderRoute: typeof ControlPanelOrdersRouteImport
+      parentRoute: typeof ControlPanelRoute
+    }
+    '/control-panel/financials': {
+      id: '/control-panel/financials'
+      path: '/financials'
+      fullPath: '/control-panel/financials'
+      preLoaderRoute: typeof ControlPanelFinancialsRouteImport
+      parentRoute: typeof ControlPanelRoute
+    }
+    '/control-panel/customers': {
+      id: '/control-panel/customers'
+      path: '/customers'
+      fullPath: '/control-panel/customers'
+      preLoaderRoute: typeof ControlPanelCustomersRouteImport
+      parentRoute: typeof ControlPanelRoute
+    }
+    '/control-panel/audit': {
+      id: '/control-panel/audit'
+      path: '/audit'
+      fullPath: '/control-panel/audit'
+      preLoaderRoute: typeof ControlPanelAuditRouteImport
+      parentRoute: typeof ControlPanelRoute
+    }
+    '/control-panel/alerts': {
+      id: '/control-panel/alerts'
+      path: '/alerts'
+      fullPath: '/control-panel/alerts'
+      preLoaderRoute: typeof ControlPanelAlertsRouteImport
+      parentRoute: typeof ControlPanelRoute
     }
     '/_authenticated/wallet': {
       id: '/_authenticated/wallet'
@@ -349,10 +519,37 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
 const AuthenticatedRouteRouteWithChildren =
   AuthenticatedRouteRoute._addFileChildren(AuthenticatedRouteRouteChildren)
 
+interface ControlPanelRouteChildren {
+  ControlPanelAlertsRoute: typeof ControlPanelAlertsRoute
+  ControlPanelAuditRoute: typeof ControlPanelAuditRoute
+  ControlPanelCustomersRoute: typeof ControlPanelCustomersRoute
+  ControlPanelFinancialsRoute: typeof ControlPanelFinancialsRoute
+  ControlPanelOrdersRoute: typeof ControlPanelOrdersRoute
+  ControlPanelServicesRoute: typeof ControlPanelServicesRoute
+  ControlPanelSettingsRoute: typeof ControlPanelSettingsRoute
+  ControlPanelIndexRoute: typeof ControlPanelIndexRoute
+}
+
+const ControlPanelRouteChildren: ControlPanelRouteChildren = {
+  ControlPanelAlertsRoute: ControlPanelAlertsRoute,
+  ControlPanelAuditRoute: ControlPanelAuditRoute,
+  ControlPanelCustomersRoute: ControlPanelCustomersRoute,
+  ControlPanelFinancialsRoute: ControlPanelFinancialsRoute,
+  ControlPanelOrdersRoute: ControlPanelOrdersRoute,
+  ControlPanelServicesRoute: ControlPanelServicesRoute,
+  ControlPanelSettingsRoute: ControlPanelSettingsRoute,
+  ControlPanelIndexRoute: ControlPanelIndexRoute,
+}
+
+const ControlPanelRouteWithChildren = ControlPanelRoute._addFileChildren(
+  ControlPanelRouteChildren,
+)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   AuthRoute: AuthRoute,
+  ControlPanelRoute: ControlPanelRouteWithChildren,
   McpRoute: McpRoute,
   Char91DotmcpChar93ListToolsRoute: Char91DotmcpChar93ListToolsRoute,
   Char91DotwellKnownChar93OauthProtectedResourceRoute:

@@ -5,7 +5,7 @@ import { getFinancials } from "@/lib/admin/admin.functions";
 import { useState } from "react";
 import { Loader2, Download } from "lucide-react";
 
-export const Route = createFileRoute("/_admin/financials")({
+export const Route = createFileRoute("/control-panel/financials")({
   head: () => ({ meta: [{ title: "Financials — Admin" }, { name: "robots", content: "noindex" }] }),
   component: FinancialsPage,
 });

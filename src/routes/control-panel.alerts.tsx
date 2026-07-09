@@ -5,7 +5,7 @@ import { getAlerts, reconcileWebhook } from "@/lib/admin/admin.functions";
 import { Loader2, AlertTriangle, Bell } from "lucide-react";
 import { toast } from "sonner";
 
-export const Route = createFileRoute("/_admin/alerts")({
+export const Route = createFileRoute("/control-panel/alerts")({
   head: () => ({ meta: [{ title: "Alerts — Admin" }, { name: "robots", content: "noindex" }] }),
   component: AlertsPage,
 });

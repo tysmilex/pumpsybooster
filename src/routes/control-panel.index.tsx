@@ -6,7 +6,7 @@ import { RefreshCw, TrendingUp, TrendingDown, DollarSign, Users, ShoppingCart, A
 import { LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid } from "recharts";
 import { toast } from "sonner";
 
-export const Route = createFileRoute("/_admin/")({
+export const Route = createFileRoute("/control-panel/")({
   head: () => ({ meta: [{ title: "Admin Dashboard" }, { name: "robots", content: "noindex" }] }),
   component: AdminDashboard,
 });

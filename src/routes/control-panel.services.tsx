@@ -6,7 +6,7 @@ import { useState, useMemo } from "react";
 import { Loader2, RefreshCw, AlertCircle } from "lucide-react";
 import { toast } from "sonner";
 
-export const Route = createFileRoute("/_admin/services")({
+export const Route = createFileRoute("/control-panel/services")({
   head: () => ({ meta: [{ title: "Services — Admin" }, { name: "robots", content: "noindex" }] }),
   component: ServicesPage,
 });

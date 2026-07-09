@@ -4,7 +4,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { listAuditLog } from "@/lib/admin/admin.functions";
 import { Loader2 } from "lucide-react";
 
-export const Route = createFileRoute("/_admin/audit")({
+export const Route = createFileRoute("/control-panel/audit")({
   head: () => ({ meta: [{ title: "Audit Log — Admin" }, { name: "robots", content: "noindex" }] }),
   component: AuditPage,
 });

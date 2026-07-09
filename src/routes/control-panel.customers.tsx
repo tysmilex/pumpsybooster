@@ -6,7 +6,7 @@ import { useState } from "react";
 import { Loader2, X, Search } from "lucide-react";
 import { toast } from "sonner";
 
-export const Route = createFileRoute("/_admin/customers")({
+export const Route = createFileRoute("/control-panel/customers")({
   head: () => ({ meta: [{ title: "Customers — Admin" }, { name: "robots", content: "noindex" }] }),
   component: CustomersPage,
 });
