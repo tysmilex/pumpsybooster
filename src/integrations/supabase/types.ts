@@ -14,6 +14,57 @@ export type Database = {
   }
   public: {
     Tables: {
+      admin_audit_log: {
+        Row: {
+          action: string
+          admin_id: string
+          created_at: string
+          details: Json
+          entity_id: string | null
+          entity_type: string | null
+          id: string
+        }
+        Insert: {
+          action: string
+          admin_id: string
+          created_at?: string
+          details?: Json
+          entity_id?: string | null
+          entity_type?: string | null
+          id?: string
+        }
+        Update: {
+          action?: string
+          admin_id?: string
+          created_at?: string
+          details?: Json
+          entity_id?: string | null
+          entity_type?: string | null
+          id?: string
+        }
+        Relationships: []
+      }
+      admin_settings: {
+        Row: {
+          id: number
+          large_order_threshold_ngn: number
+          low_balance_threshold_ngn: number
+          updated_at: string
+        }
+        Insert: {
+          id?: number
+          large_order_threshold_ngn?: number
+          low_balance_threshold_ngn?: number
+          updated_at?: string
+        }
+        Update: {
+          id?: number
+          large_order_threshold_ngn?: number
+          low_balance_threshold_ngn?: number
+          updated_at?: string
+        }
+        Relationships: []
+      }
       app_settings: {
         Row: {
           fx_rate_ngn_per_usd: number
@@ -38,6 +89,30 @@ export type Database = {
           jap_api_url?: string
           markup_multiplier?: number
           updated_at?: string
+        }
+        Relationships: []
+      }
+      customer_profiles: {
+        Row: {
+          created_at: string
+          notes: string | null
+          status: Database["public"]["Enums"]["customer_status"]
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          notes?: string | null
+          status?: Database["public"]["Enums"]["customer_status"]
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          notes?: string | null
+          status?: Database["public"]["Enums"]["customer_status"]
+          updated_at?: string
+          user_id?: string
         }
         Relationships: []
       }
@@ -82,6 +157,7 @@ export type Database = {
       }
       orders: {
         Row: {
+          admin_notes: string | null
           created_at: string
           error_message: string | null
           id: string
@@ -90,7 +166,9 @@ export type Database = {
           notes: string | null
           price: number
           provider: string | null
+          provider_cost_ngn: number | null
           provider_order_id: string | null
+          provider_raw: Json | null
           provider_status: string | null
           quantity: number
           remains: number | null
@@ -101,6 +179,7 @@ export type Database = {
           user_id: string
         }
         Insert: {
+          admin_notes?: string | null
           created_at?: string
           error_message?: string | null
           id?: string
@@ -109,7 +188,9 @@ export type Database = {
           notes?: string | null
           price: number
           provider?: string | null
+          provider_cost_ngn?: number | null
           provider_order_id?: string | null
+          provider_raw?: Json | null
           provider_status?: string | null
           quantity: number
           remains?: number | null
@@ -120,6 +201,7 @@ export type Database = {
           user_id: string
         }
         Update: {
+          admin_notes?: string | null
           created_at?: string
           error_message?: string | null
           id?: string
@@ -128,7 +210,9 @@ export type Database = {
           notes?: string | null
           price?: number
           provider?: string | null
+          provider_cost_ngn?: number | null
           provider_order_id?: string | null
+          provider_raw?: Json | null
           provider_status?: string | null
           quantity?: number
           remains?: number | null
@@ -148,6 +232,33 @@ export type Database = {
           },
         ]
       }
+      provider_balance_cache: {
+        Row: {
+          balance_ngn: number | null
+          balance_usd: number | null
+          currency: string | null
+          error: string | null
+          fetched_at: string
+          id: number
+        }
+        Insert: {
+          balance_ngn?: number | null
+          balance_usd?: number | null
+          currency?: string | null
+          error?: string | null
+          fetched_at?: string
+          id?: number
+        }
+        Update: {
+          balance_ngn?: number | null
+          balance_usd?: number | null
+          currency?: string | null
+          error?: string | null
+          fetched_at?: string
+          id?: number
+        }
+        Relationships: []
+      }
       services: {
         Row: {
           category: string | null
@@ -159,6 +270,8 @@ export type Database = {
           min_quantity: number
           name: string
           platform: string
+          previous_provider_price_usd: number | null
+          price_changed_at: string | null
           price_is_manual: boolean
           price_per_unit: number
           provider: string | null
@@ -175,6 +288,8 @@ export type Database = {
           min_quantity?: number
           name: string
           platform: string
+          previous_provider_price_usd?: number | null
+          price_changed_at?: string | null
           price_is_manual?: boolean
           price_per_unit: number
           provider?: string | null
@@ -191,6 +306,8 @@ export type Database = {
           min_quantity?: number
           name?: string
           platform?: string
+          previous_provider_price_usd?: number | null
+          price_changed_at?: string | null
           price_is_manual?: boolean
           price_per_unit?: number
           provider?: string | null
@@ -285,11 +402,68 @@ export type Database = {
         }
         Relationships: []
       }
+      webhook_events: {
+        Row: {
+          created_at: string
+          error: string | null
+          event_type: string | null
+          id: string
+          payload: Json
+          provider: string
+          reconciled: boolean
+          reference: string | null
+          status: string
+        }
+        Insert: {
+          created_at?: string
+          error?: string | null
+          event_type?: string | null
+          id?: string
+          payload?: Json
+          provider: string
+          reconciled?: boolean
+          reference?: string | null
+          status?: string
+        }
+        Update: {
+          created_at?: string
+          error?: string | null
+          event_type?: string | null
+          id?: string
+          payload?: Json
+          provider?: string
+          reconciled?: boolean
+          reference?: string | null
+          status?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
+      admin_adjust_wallet: {
+        Args: {
+          p_admin_id: string
+          p_amount: number
+          p_reason: string
+          p_user_id: string
+        }
+        Returns: {
+          balance: number
+          created_at: string
+          currency: string
+          updated_at: string
+          user_id: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "wallets"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
       approve_funding: {
         Args: { p_admin_id: string; p_funding_id: string }
         Returns: {
@@ -342,6 +516,7 @@ export type Database = {
       partial_refund_order: {
         Args: { p_order_id: string; p_reason: string; p_refund_amount: number }
         Returns: {
+          admin_notes: string | null
           created_at: string
           error_message: string | null
           id: string
@@ -350,7 +525,9 @@ export type Database = {
           notes: string | null
           price: number
           provider: string | null
+          provider_cost_ngn: number | null
           provider_order_id: string | null
+          provider_raw: Json | null
           provider_status: string | null
           quantity: number
           remains: number | null
@@ -375,6 +552,7 @@ export type Database = {
           p_user_id: string
         }
         Returns: {
+          admin_notes: string | null
           created_at: string
           error_message: string | null
           id: string
@@ -383,7 +561,9 @@ export type Database = {
           notes: string | null
           price: number
           provider: string | null
+          provider_cost_ngn: number | null
           provider_order_id: string | null
+          provider_raw: Json | null
           provider_status: string | null
           quantity: number
           remains: number | null
@@ -403,6 +583,7 @@ export type Database = {
       refund_order: {
         Args: { p_order_id: string; p_reason: string }
         Returns: {
+          admin_notes: string | null
           created_at: string
           error_message: string | null
           id: string
@@ -411,7 +592,9 @@ export type Database = {
           notes: string | null
           price: number
           provider: string | null
+          provider_cost_ngn: number | null
           provider_order_id: string | null
+          provider_raw: Json | null
           provider_status: string | null
           quantity: number
           remains: number | null
@@ -452,6 +635,7 @@ export type Database = {
     }
     Enums: {
       app_role: "admin" | "user"
+      customer_status: "active" | "suspended" | "banned"
       funding_method:
         | "paystack"
         | "flutterwave"
@@ -593,6 +777,7 @@ export const Constants = {
   public: {
     Enums: {
       app_role: ["admin", "user"],
+      customer_status: ["active", "suspended", "banned"],
       funding_method: [
         "paystack",
         "flutterwave",
