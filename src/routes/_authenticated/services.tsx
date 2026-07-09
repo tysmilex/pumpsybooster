@@ -1,32 +1,47 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
-import { Search, X, Loader2, Sparkles, Wallet, Building2, Bitcoin, CreditCard, ListOrdered, ArrowRight } from "lucide-react";
+import {
+  Loader2, Sparkles, Wallet, Building2, Bitcoin, CreditCard,
+  ListOrdered, ArrowRight, HelpCircle, Clipboard,
+} from "lucide-react";
 import { useServerFn } from "@tanstack/react-start";
 import { submitOrderToProvider } from "@/lib/smm.functions";
 import { placeOrder } from "@/lib/orders.functions";
 import { deriveUsername } from "@/lib/username";
 
 export const Route = createFileRoute("/_authenticated/services")({
-  head: () => ({ meta: [{ title: "Services — Engageflow" }] }),
-  component: ServicesPage,
+  head: () => ({ meta: [{ title: "New Order — Engageflow" }] }),
+  component: NewOrderPage,
 });
 
 type Service = {
-  id: string; platform: string; name: string; description: string | null;
-  price_per_unit: number; min_quantity: number; max_quantity: number;
+  id: string;
+  platform: string;
+  category: string | null;
+  name: string;
+  description: string | null;
+  price_per_unit: number;
+  min_quantity: number;
+  max_quantity: number;
+  refill_type: "no_refill" | "refill" | "non_drop";
+  refill_days: number | null;
+  avg_completion_time: string | null;
+  supports_drip_feed: boolean;
 };
 
-const PLATFORM_COLORS: Record<string, string> = {
-  Instagram: "#E4405F", TikTok: "#000000", YouTube: "#FF0000",
-  "Twitter / X": "#1DA1F2", Facebook: "#1877F2", LinkedIn: "#0A66C2",
-  Telegram: "#26A5E4", Twitch: "#9146FF", Pinterest: "#E60023",
-  Snapchat: "#FFCC00", Reddit: "#FF4500",
+const PLATFORM_ICONS: Record<string, string> = {
+  Instagram: "📸", TikTok: "🎵", YouTube: "▶️",
+  "Twitter / X": "𝕏", Twitter: "𝕏", Facebook: "📘", LinkedIn: "in",
+  Telegram: "✈️", Spotify: "🎧", Twitch: "🎮", Pinterest: "📌",
+  Snapchat: "👻", Reddit: "🤖", SoundCloud: "☁️",
 };
 
-function ServicesPage() {
+const QUICK_QTYS = [100, 500, 1000, 5000, 10000];
+
+function NewOrderPage() {
   const { user } = Route.useRouteContext();
 
   const { data: services = [] } = useQuery({
@@ -34,7 +49,7 @@ function ServicesPage() {
     queryFn: async () => {
       const { data, error } = await supabase
         .from("services").select("*").eq("is_active", true)
-        .order("platform").order("name");
+        .order("platform").order("category").order("name");
       if (error) throw error;
       return data as Service[];
     },
@@ -56,24 +71,65 @@ function ServicesPage() {
     },
   });
 
-  const [platform, setPlatform] = useState<string>("All");
-  const [search, setSearch] = useState("");
-  const [picked, setPicked] = useState<Service | null>(null);
+  const [platformFilter, setPlatformFilter] = useState<string>("All");
+  const [categoryKey, setCategoryKey] = useState<string>(""); // "Platform||Category"
+  const [serviceId, setServiceId] = useState<string>("");
 
-  const platforms = useMemo(() => ["All", ...Array.from(new Set(services.map((s) => s.platform)))], [services]);
-  const filtered = useMemo(() => services.filter((s) =>
-    (platform === "All" || s.platform === platform) &&
-    (search === "" || `${s.platform} ${s.name}`.toLowerCase().includes(search.toLowerCase()))
-  ), [services, platform, search]);
+  // All distinct platforms
+  const platforms = useMemo(
+    () => ["All", ...Array.from(new Set(services.map((s) => s.platform)))],
+    [services],
+  );
+
+  // Distinct (platform, category) pairs, filtered by platform filter
+  const categoryPairs = useMemo(() => {
+    const seen = new Set<string>();
+    const out: { key: string; label: string; platform: string; category: string }[] = [];
+    for (const s of services) {
+      if (platformFilter !== "All" && s.platform !== platformFilter) continue;
+      const cat = s.category?.trim() || "Other";
+      const key = `${s.platform}||${cat}`;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      out.push({ key, label: `${s.platform}: ${cat}`, platform: s.platform, category: cat });
+    }
+    return out.sort((a, b) => a.label.localeCompare(b.label));
+  }, [services, platformFilter]);
+
+  // Reset category if it no longer matches the platform filter
+  useEffect(() => {
+    if (categoryKey && !categoryPairs.some((c) => c.key === categoryKey)) {
+      setCategoryKey("");
+      setServiceId("");
+    }
+  }, [platformFilter, categoryPairs, categoryKey]);
+
+  const servicesInCategory = useMemo(() => {
+    if (!categoryKey) return [];
+    const [plat, cat] = categoryKey.split("||");
+    return services.filter((s) => s.platform === plat && (s.category?.trim() || "Other") === cat);
+  }, [services, categoryKey]);
+
+  // Reset service if not in current category
+  useEffect(() => {
+    if (serviceId && !servicesInCategory.some((s) => s.id === serviceId)) {
+      setServiceId("");
+    }
+  }, [servicesInCategory, serviceId]);
+
+  const selected = useMemo(
+    () => services.find((s) => s.id === serviceId) ?? null,
+    [services, serviceId],
+  );
 
   return (
     <div className="space-y-6 animate-float-up">
       <div>
         <h1 className="text-2xl sm:text-3xl font-black">Welcome, @{deriveUsername(user.email, user.id)} 👋</h1>
-        <p className="text-muted-foreground mt-1">Pick a service, paste your link, choose a quantity. The cost is deducted from your wallet.</p>
+        <p className="text-muted-foreground mt-1">Pick a category, choose your service, paste your link, and place your order.</p>
       </div>
 
-      {/* Account + funding overview */}
+      {/* Wallet header */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
         <div className="rounded-3xl bg-gradient-to-br from-[#ff6b35] to-[#ff5722] text-white p-6 shadow-lg shadow-[#ff6b35]/30">
           <div className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-wider opacity-90">
@@ -106,104 +162,148 @@ function ServicesPage() {
         </div>
       </div>
 
+      {/* New Order Card */}
+      <div className="rounded-3xl bg-card border border-border p-6 sm:p-8 space-y-6">
+        <div>
+          <h2 className="text-xl font-black">New Order</h2>
+          <p className="text-sm text-muted-foreground">Choose a platform, then a category and a service.</p>
+        </div>
 
-      <div className="relative">
-        <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-        <input
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          placeholder="Search services..."
-          className="w-full pl-11 pr-4 py-3 rounded-xl bg-card border border-border focus:outline-none focus:ring-2 focus:ring-[#ff6b35]"
-        />
-      </div>
+        {/* Platform icon filter row */}
+        <div className="flex gap-2 overflow-x-auto scrollbar-hide pb-1">
+          {platforms.map((p) => {
+            const active = platformFilter === p;
+            return (
+              <button
+                key={p}
+                onClick={() => setPlatformFilter(p)}
+                className={`shrink-0 h-11 min-w-11 px-4 rounded-full text-sm font-semibold border transition flex items-center gap-2 ${
+                  active ? "bg-[#ff6b35] text-white border-[#ff6b35]" : "bg-background border-border hover:border-[#ff6b35]"
+                }`}
+                title={p}
+              >
+                <span>{p === "All" ? "🌐" : PLATFORM_ICONS[p] ?? "•"}</span>
+                <span className="hidden sm:inline">{p}</span>
+              </button>
+            );
+          })}
+        </div>
 
-      <div className="flex gap-2 overflow-x-auto scrollbar-hide pb-2 -mx-4 px-4 sm:mx-0 sm:px-0 sm:flex-wrap">
-        {platforms.map((p) => (
-          <button
-            key={p}
-            onClick={() => setPlatform(p)}
-            className={`shrink-0 px-4 py-2 rounded-full text-sm font-semibold transition border ${platform === p ? "bg-[#ff6b35] text-white border-[#ff6b35]" : "bg-card border-border hover:border-[#ff6b35]"}`}
+        {/* Category dropdown */}
+        <div>
+          <label className="text-sm font-bold mb-1.5 block">Category</label>
+          <select
+            value={categoryKey}
+            onChange={(e) => setCategoryKey(e.target.value)}
+            className="w-full px-4 py-3 rounded-xl border border-input bg-background focus:outline-none focus:ring-2 focus:ring-[#ff6b35]"
           >
-            {p}
-          </button>
-        ))}
-      </div>
+            <option value="">Select a category…</option>
+            {categoryPairs.map((c) => (
+              <option key={c.key} value={c.key}>{c.label}</option>
+            ))}
+          </select>
+        </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
-        {filtered.map((s) => {
-          const color = PLATFORM_COLORS[s.platform] ?? "#ff6b35";
-          return (
-            <button
-              key={s.id}
-              onClick={() => setPicked(s)}
-              className="card-hover text-left p-5 rounded-2xl bg-card border border-border"
-            >
-              <div className="text-xs font-bold uppercase tracking-wider" style={{ color }}>{s.platform}</div>
-              <h3 className="mt-1 font-bold">{s.name}</h3>
-              {s.description && <p className="mt-2 text-xs text-muted-foreground line-clamp-2">{s.description}</p>}
-              <div className="mt-4 pt-4 border-t border-border flex items-end justify-between">
-                <div>
-                  <div className="text-[10px] uppercase tracking-wider text-muted-foreground font-bold">Per 1000</div>
-                  <div className="text-lg font-black text-[#ff6b35]">₦{(Number(s.price_per_unit) * 1000).toLocaleString()}</div>
-                </div>
-                <div className="text-xs text-muted-foreground">{s.min_quantity.toLocaleString()}–{s.max_quantity.toLocaleString()}</div>
-              </div>
-            </button>
-          );
-        })}
-        {filtered.length === 0 && (
-          <div className="col-span-full text-center text-sm text-muted-foreground py-12">No services match your filters.</div>
+        {/* Service dropdown + description */}
+        {categoryKey && (
+          <div className="space-y-4">
+            <div>
+              <label className="text-sm font-bold mb-1.5 block">Service</label>
+              <select
+                value={serviceId}
+                onChange={(e) => setServiceId(e.target.value)}
+                className="w-full px-4 py-3 rounded-xl border border-input bg-background focus:outline-none focus:ring-2 focus:ring-[#ff6b35]"
+              >
+                <option value="">Select a service…</option>
+                {servicesInCategory.map((s) => (
+                  <option key={s.id} value={s.id}>
+                    {s.name} — NGN {(Number(s.price_per_unit) * 1000).toLocaleString(undefined, { minimumFractionDigits: 2 })} per 1000
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            {selected && <ServiceDescription service={selected} />}
+          </div>
+        )}
+
+        {/* Link / Quantity / Charge / Submit */}
+        {selected && (
+          <OrderForm
+            service={selected}
+            balance={wallet?.balance ?? 0}
+          />
         )}
       </div>
-
-      {picked && <OrderModal service={picked} balance={wallet?.balance ?? 0} onClose={() => setPicked(null)} />}
     </div>
   );
 }
 
-function OrderModal({ service, balance, onClose }: { service: Service; balance: number; onClose: () => void }) {
+function ServiceDescription({ service }: { service: Service }) {
+  const terms =
+    service.refill_type === "refill"
+      ? `⚠️ THIS IS A ${service.refill_days ?? ""}-DAY REFILL SERVICE — we will refill if there's a drop within ${service.refill_days ?? ""} days. Please ensure you use the correct link. Contact support if you experience a drop and need to request a refill.`
+      : service.refill_type === "non_drop"
+      ? `⚠️ THIS IS A NON-DROP SERVICE — high-quality accounts with minimal drop risk.`
+      : `⚠️ THIS SERVICE HAS NO REFILL GUARANTEE — if it drops, no replacement will be issued. Please ensure you use the correct link before submitting.`;
+
+  return (
+    <div className="rounded-2xl border border-border bg-background/60 p-5 space-y-4">
+      <div className="text-xs uppercase tracking-wider font-bold text-muted-foreground">Service description</div>
+      <p className="text-sm leading-relaxed text-foreground whitespace-pre-line">{terms}</p>
+      {service.description && (
+        <p className="text-sm text-muted-foreground whitespace-pre-line">{service.description}</p>
+      )}
+      <div className="pt-3 border-t border-border">
+        <div className="text-sm font-bold">
+          Average Time: {service.avg_completion_time?.trim() || "—"}
+        </div>
+        <div className="text-xs text-muted-foreground mt-0.5">
+          Estimated time to complete your order based on recent deliveries.
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function OrderForm({ service, balance }: { service: Service; balance: number }) {
   const qc = useQueryClient();
   const navigate = useNavigate();
   const submitToProvider = useServerFn(submitOrderToProvider);
   const placeOrderFn = useServerFn(placeOrder);
   const [link, setLink] = useState("");
-  const [qty, setQty] = useState(service.min_quantity);
+  const [qty, setQty] = useState<number>(service.min_quantity);
   const [loading, setLoading] = useState(false);
-  const panelRef = useRef<HTMLDivElement>(null);
-  const linkRef = useRef<HTMLInputElement>(null);
-  const price = +(service.price_per_unit * qty).toFixed(2);
-  const insufficient = balance < price;
 
-  useEffect(() => {
-    // Lock background scroll and bring the order form into view
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    requestAnimationFrame(() => {
-      panelRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
-      linkRef.current?.focus({ preventScroll: true });
-    });
-    return () => { document.body.style.overflow = prev; };
-  }, []);
+  useEffect(() => { setQty(service.min_quantity); setLink(""); }, [service.id, service.min_quantity]);
 
-  function notifyNoFunds() {
-    toast.error("Not enough funds in your wallet", {
-      description: `You need ₦${price.toLocaleString()} but your balance is ₦${balance.toLocaleString()}. Fund your account to continue.`,
-      action: { label: "Fund now", onClick: () => { onClose(); navigate({ to: "/wallet" }); } },
-    });
+  const charge = +(Number(service.price_per_unit) * qty).toFixed(2);
+  const qtyOk = Number.isFinite(qty) && qty >= service.min_quantity && qty <= service.max_quantity;
+  const linkOk = link.trim().length >= 5;
+  const fundsOk = balance >= charge;
+  const canSubmit = qtyOk && linkOk && fundsOk && !loading;
+
+  const inlineError =
+    !linkOk ? "Paste a valid link to continue."
+    : !qtyOk ? `Quantity must be between ${service.min_quantity.toLocaleString()} and ${service.max_quantity.toLocaleString()}.`
+    : !fundsOk ? `Insufficient funds — you need ₦${charge.toLocaleString()} but your balance is ₦${balance.toLocaleString()}.`
+    : "";
+
+  async function paste() {
+    try {
+      const text = await navigator.clipboard.readText();
+      if (text) setLink(text.trim());
+    } catch { toast.error("Clipboard access blocked by browser."); }
   }
 
   async function submit() {
-    if (link.trim().length < 5) return toast.error("Paste a valid link");
-    if (qty < service.min_quantity || qty > service.max_quantity)
-      return toast.error(`Quantity must be ${service.min_quantity}–${service.max_quantity}`);
-    if (insufficient) return notifyNoFunds();
+    if (!canSubmit) return;
     setLoading(true);
     let order: any;
     try {
       const res = await placeOrderFn({ data: { serviceId: service.id, link: link.trim(), quantity: qty } });
       if (!res?.ok) {
         setLoading(false);
-        if (/insufficient/i.test(res?.error ?? "")) return notifyNoFunds();
         return toast.error(res?.error ?? "Order failed");
       }
       order = res.order;
@@ -211,10 +311,8 @@ function OrderModal({ service, balance, onClose }: { service: Service; balance: 
       setLoading(false);
       return toast.error(e?.message ?? "Order failed");
     }
-    if (!order) { setLoading(false); return toast.error("Order failed"); }
 
     const shortId = String((order as any).id).slice(0, 8);
-    // Auto-submit to provider
     try {
       const res = await submitToProvider({ data: { orderId: (order as any).id } });
       if ((res as any)?.manual) toast.success(`Order #${shortId} placed — admin will process manually.`);
@@ -227,74 +325,101 @@ function OrderModal({ service, balance, onClose }: { service: Service; balance: 
     qc.invalidateQueries({ queryKey: ["wallet"] });
     qc.invalidateQueries({ queryKey: ["dashboardStats"] });
     qc.invalidateQueries({ queryKey: ["orders"] });
-    onClose();
+    setLink("");
+    setQty(service.min_quantity);
   }
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/60 overflow-y-auto p-4 flex items-start sm:items-center justify-center" onClick={onClose}>
-      <div ref={panelRef} className="bg-background rounded-3xl w-full max-w-lg p-6 sm:p-8 shadow-2xl animate-float-up my-auto" onClick={(e) => e.stopPropagation()}>
-        <div className="flex items-start justify-between gap-4">
-          <div>
-            <div className="text-xs font-bold uppercase tracking-wider text-[#ff6b35]">{service.platform}</div>
-            <h2 className="mt-1 text-xl font-black">{service.name}</h2>
-            {service.description && <p className="mt-1 text-sm text-muted-foreground">{service.description}</p>}
-          </div>
-          <button onClick={onClose} className="p-2 rounded-lg hover:bg-accent"><X className="h-5 w-5" /></button>
-        </div>
-
-        <div className="mt-5 space-y-4">
-          <div>
-            <label className="text-sm font-semibold mb-1.5 block">Target link</label>
-            <input
-              ref={linkRef}
-              value={link}
-              onChange={(e) => setLink(e.target.value)}
-              placeholder={`Paste your ${service.platform} link`}
-              className="w-full px-4 py-3 rounded-xl border border-input bg-background focus:outline-none focus:ring-2 focus:ring-[#ff6b35]"
-            />
-          </div>
-          <div>
-            <label className="text-sm font-semibold mb-1.5 block">Quantity ({service.min_quantity.toLocaleString()}–{service.max_quantity.toLocaleString()})</label>
-            <input
-              type="number"
-              value={qty}
-              min={service.min_quantity}
-              max={service.max_quantity}
-              onChange={(e) => setQty(Math.max(0, parseInt(e.target.value || "0", 10)))}
-              className="w-full px-4 py-3 rounded-xl border border-input bg-background focus:outline-none focus:ring-2 focus:ring-[#ff6b35]"
-            />
-          </div>
-
-          <div className="p-4 rounded-2xl bg-gradient-to-br from-[#fff4ee] to-[#ffe0d3] border border-[#ff6b35]/20 flex items-center justify-between">
-            <div>
-              <div className="text-xs font-bold uppercase tracking-wider text-[#ff5722]">Total</div>
-              <div className="text-2xl font-black text-[#ff5722]">₦{price.toLocaleString()}</div>
-              <div className="text-[11px] text-[#ff5722]/80 mt-0.5">Wallet: ₦{balance.toLocaleString()}</div>
-            </div>
-            <Sparkles className="h-8 w-8 text-[#ff6b35]" />
-          </div>
-
-          {insufficient && (
-            <div className="p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm flex items-center justify-between gap-3">
-              <span>⚠️ You don't have enough funds. Please top up your wallet first.</span>
-              <button
-                onClick={() => { onClose(); navigate({ to: "/wallet" }); }}
-                className="shrink-0 text-xs font-bold bg-red-600 text-white px-3 py-1.5 rounded-full hover:bg-red-700"
-              >
-                Fund now
-              </button>
-            </div>
-          )}
-
+    <div className="space-y-5 pt-2">
+      {/* Link */}
+      <div>
+        <label className="text-sm font-bold mb-1.5 block">Link</label>
+        <div className="flex gap-2">
+          <input
+            value={link}
+            onChange={(e) => setLink(e.target.value)}
+            placeholder={`Paste your ${service.platform} link`}
+            className="flex-1 px-4 py-3 rounded-xl border border-input bg-background focus:outline-none focus:ring-2 focus:ring-[#ff6b35]"
+          />
           <button
-            onClick={insufficient ? notifyNoFunds : submit}
-            disabled={loading}
-            className="w-full btn-primary py-3 disabled:opacity-60"
+            type="button"
+            onClick={paste}
+            className="px-4 py-3 rounded-xl border border-input bg-background hover:border-[#ff6b35] text-sm font-semibold inline-flex items-center gap-1.5"
           >
-            {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : insufficient ? "Fund wallet to order" : "Place Order"}
+            <Clipboard className="h-4 w-4" /> Paste
           </button>
         </div>
       </div>
+
+      {/* Quantity */}
+      <div>
+        <label className="text-sm font-bold mb-1.5 block">Quantity</label>
+        <input
+          type="number"
+          value={qty}
+          min={service.min_quantity}
+          max={service.max_quantity}
+          onChange={(e) => setQty(Math.max(0, parseInt(e.target.value || "0", 10)))}
+          className="w-full px-4 py-3 rounded-xl border border-input bg-background focus:outline-none focus:ring-2 focus:ring-[#ff6b35]"
+        />
+        <div className="mt-2 inline-block text-xs font-semibold text-muted-foreground bg-muted/60 rounded-md px-2.5 py-1">
+          Min: {service.min_quantity.toLocaleString()} — Max: {service.max_quantity.toLocaleString()}
+        </div>
+        <div className="mt-3 flex gap-2 flex-wrap">
+          {QUICK_QTYS.filter((n) => n >= service.min_quantity && n <= service.max_quantity).map((n) => (
+            <button
+              key={n}
+              type="button"
+              onClick={() => setQty(n)}
+              className={`px-3 py-1.5 rounded-full text-xs font-semibold border transition ${
+                qty === n ? "bg-[#ff6b35] text-white border-[#ff6b35]" : "bg-background border-border hover:border-[#ff6b35]"
+              }`}
+            >
+              {n.toLocaleString()}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {/* Drip-feed (inert if unsupported) */}
+      <label className={`flex items-center gap-2 text-sm ${service.supports_drip_feed ? "" : "opacity-50 cursor-not-allowed"}`}>
+        <input type="checkbox" disabled={!service.supports_drip_feed} className="h-4 w-4 accent-[#ff6b35]" />
+        <span className="font-semibold">Drip-feed</span>
+        <HelpCircle className="h-3.5 w-3.5 text-muted-foreground" aria-label="Deliver the order gradually over time" />
+        {!service.supports_drip_feed && <span className="text-xs text-muted-foreground">(not available for this service)</span>}
+      </label>
+
+      {/* Charge */}
+      <div className="p-4 rounded-2xl bg-gradient-to-br from-[#fff4ee] to-[#ffe0d3] border border-[#ff6b35]/20 flex items-center justify-between">
+        <div>
+          <div className="text-xs font-bold uppercase tracking-wider text-[#ff5722]">Charge</div>
+          <div className="text-2xl font-black text-[#ff5722]">₦{charge.toLocaleString(undefined, { minimumFractionDigits: 2 })}</div>
+          <div className="text-[11px] text-[#ff5722]/80 mt-0.5">Wallet: ₦{balance.toLocaleString(undefined, { minimumFractionDigits: 2 })}</div>
+        </div>
+        <Sparkles className="h-8 w-8 text-[#ff6b35]" />
+      </div>
+
+      {inlineError && (
+        <div className="p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm flex items-center justify-between gap-3">
+          <span>⚠️ {inlineError}</span>
+          {!fundsOk && (
+            <button
+              onClick={() => navigate({ to: "/wallet" })}
+              className="shrink-0 text-xs font-bold bg-red-600 text-white px-3 py-1.5 rounded-full hover:bg-red-700"
+            >
+              Fund now
+            </button>
+          )}
+        </div>
+      )}
+
+      <button
+        onClick={submit}
+        disabled={!canSubmit}
+        className="w-full btn-primary py-3 disabled:opacity-60 disabled:cursor-not-allowed inline-flex items-center justify-center gap-2"
+      >
+        {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : "Submit"}
+      </button>
     </div>
   );
 }
