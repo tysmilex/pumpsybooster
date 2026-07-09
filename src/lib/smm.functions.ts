@@ -1,0 +1,308 @@
+import { createServerFn } from "@tanstack/react-start";
+import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+
+const DEFAULT_PROVIDER_URL = "https://thekclaut.com/api/v2";
+
+async function callProvider(body: Record<string, string | number>) {
+  const url = (process.env.SMM_PROVIDER_URL as string) || DEFAULT_PROVIDER_URL;
+  const key = process.env.THEKCLAUT_API_KEY;
+  if (!key) throw new Error("THEKCLAUT_API_KEY not configured");
+  const form = new URLSearchParams({ key, ...Object.fromEntries(Object.entries(body).map(([k, v]) => [k, String(v)])) });
+  const res = await fetch(url, { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: form.toString() });
+  const text = await res.text();
+  let json: any;
+  try { json = JSON.parse(text); } catch { throw new Error(`Provider returned non-JSON: ${text.slice(0, 300)}`); }
+  if (json?.error) throw new Error(`Provider: ${json.error}`);
+  return json;
+}
+
+async function assertAdmin(ctx: { supabase: any; userId: string }) {
+  const { data } = await ctx.supabase.rpc("has_role", { _user_id: ctx.userId, _role: "admin" });
+  if (!data) throw new Error("Admin only");
+}
+
+/** Submits an existing order to the SMM provider. Called right after place_order on the client. */
+export const submitOrderToProvider = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: { orderId: string }) => d)
+  .handler(async ({ data, context }) => {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+
+    // Authorize: caller must own the order OR be admin
+    const { data: order, error: orderErr } = await supabaseAdmin
+      .from("orders").select("*, services(provider_service_id, name, platform)").eq("id", data.orderId).single();
+    if (orderErr || !order) throw new Error("Order not found");
+
+    const { data: isAdmin } = await context.supabase.rpc("has_role", { _user_id: context.userId, _role: "admin" });
+    if (order.user_id !== context.userId && !isAdmin) throw new Error("Forbidden");
+
+    if (order.provider_order_id) return { ok: true, providerOrderId: order.provider_order_id, already: true };
+
+    const providerServiceId = (order as any).services?.provider_service_id;
+    if (!providerServiceId) {
+      // No mapping yet — leave as pending for manual admin handling
+      await supabaseAdmin.from("orders").update({ provider_status: "unmapped", error_message: "No provider_service_id mapped — admin must process manually." }).eq("id", order.id);
+      return { ok: false, manual: true };
+    }
+
+    try {
+      const res = await callProvider({ action: "add", service: providerServiceId, link: order.link, quantity: order.quantity });
+      const providerOrderId = String(res.order ?? res.orderId ?? "");
+      if (!providerOrderId) throw new Error("Provider did not return an order id");
+      await supabaseAdmin.from("orders").update({
+        provider_order_id: providerOrderId,
+        provider: "thekclaut",
+        provider_status: "Pending",
+        status: "processing",
+        last_synced_at: new Date().toISOString(),
+        updated_at: new Date().toISOString(),
+      }).eq("id", order.id);
+      return { ok: true, providerOrderId };
+    } catch (e: any) {
+      // Auto-refund on provider failure
+      await supabaseAdmin.from("orders").update({
+        status: "refunded",
+        error_message: `Provider submit failed: ${e.message}`,
+        updated_at: new Date().toISOString(),
+      }).eq("id", order.id);
+      // direct refund
+      await supabaseAdmin.from("wallets").select("balance").eq("user_id", order.user_id).single().then(async ({ data: w }) => {
+        if (w) {
+          await supabaseAdmin.from("wallets").update({ balance: Number(w.balance) + Number(order.price), updated_at: new Date().toISOString() }).eq("user_id", order.user_id);
+          await supabaseAdmin.from("transactions").insert({ user_id: order.user_id, type: "credit", amount: order.price, description: `Refund: ${e.message}`, related_order_id: order.id });
+        }
+      });
+      throw new Error(e.message);
+    }
+  });
+
+/** Admin: get the upstream account balance (so you know when to top up SMMStone). */
+export const getProviderBalance = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    await assertAdmin(context);
+    const res = await callProvider({ action: "balance" });
+    return { balance: Number(res.balance ?? 0), currency: String(res.currency ?? "USD") };
+  });
+
+/** Admin: list available services on the upstream panel (for mapping). */
+export const getProviderServices = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    await assertAdmin(context);
+    const res = await callProvider({ action: "services" });
+    return Array.isArray(res) ? res.slice(0, 5000) : [];
+  });
+
+/** Force-sync a single order's status from the provider. Owner or admin. */
+export const syncOrderStatus = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: { orderId: string }) => d)
+  .handler(async ({ data, context }) => {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: order } = await supabaseAdmin.from("orders").select("*").eq("id", data.orderId).single();
+    if (!order) throw new Error("Order not found");
+    const { data: isAdmin } = await context.supabase.rpc("has_role", { _user_id: context.userId, _role: "admin" });
+    if (order.user_id !== context.userId && !isAdmin) throw new Error("Forbidden");
+    if (!order.provider_order_id) throw new Error("Order not yet submitted to provider");
+    const res = await callProvider({ action: "status", order: order.provider_order_id });
+    await applyStatusUpdate(supabaseAdmin, order, res);
+    return res;
+  });
+
+
+/** Internal helper used by the cron sync job. */
+export async function applyStatusUpdate(supabaseAdmin: any, order: any, res: any) {
+  const providerStatus = String(res.status ?? "").trim();
+  const remains = res.remains != null ? Number(res.remains) : null;
+  const startCount = res.start_count != null ? Number(res.start_count) : null;
+
+  let localStatus: string = order.status;
+  let refundAmount = 0;
+  let refundReason = "";
+
+  switch (providerStatus.toLowerCase()) {
+    case "completed": localStatus = "completed"; break;
+    case "in progress":
+    case "processing": localStatus = "processing"; break;
+    case "pending": localStatus = "pending"; break;
+    case "canceled":
+    case "cancelled":
+      localStatus = "refunded";
+      refundAmount = Number(order.price);
+      refundReason = "Provider canceled order";
+      break;
+    case "partial":
+      // refund proportional to undelivered portion
+      if (remains != null && order.quantity > 0) {
+        refundAmount = +(Number(order.price) * (remains / order.quantity)).toFixed(2);
+        refundReason = `Partial delivery: ${order.quantity - remains}/${order.quantity}`;
+        localStatus = "completed";
+      }
+      break;
+    default: break;
+  }
+
+  await supabaseAdmin.from("orders").update({
+    provider_status: providerStatus,
+    remains,
+    start_count: startCount,
+    status: localStatus,
+    last_synced_at: new Date().toISOString(),
+    updated_at: new Date().toISOString(),
+  }).eq("id", order.id);
+
+  if (refundAmount > 0 && order.status !== "refunded") {
+    const { data: w } = await supabaseAdmin.from("wallets").select("balance").eq("user_id", order.user_id).single();
+    if (w) {
+      await supabaseAdmin.from("wallets").update({ balance: Number(w.balance) + refundAmount, updated_at: new Date().toISOString() }).eq("user_id", order.user_id);
+      await supabaseAdmin.from("transactions").insert({ user_id: order.user_id, type: "credit", amount: refundAmount, description: refundReason, related_order_id: order.id });
+    }
+  }
+}
+
+
+// ============================================================================
+// Catalog sync: import services & prices from provider
+// ============================================================================
+
+const PLATFORM_KEYWORDS: Array<[RegExp, string]> = [
+  [/instagram|insta\b|ig\b/i, "Instagram"],
+  [/tiktok|tik\s?tok/i, "TikTok"],
+  [/youtube|yt\b/i, "YouTube"],
+  [/twitter|(^|\b)x(\b|$)/i, "Twitter / X"],
+  [/facebook|fb\b/i, "Facebook"],
+  [/linkedin/i, "LinkedIn"],
+  [/telegram/i, "Telegram"],
+  [/twitch/i, "Twitch"],
+  [/pinterest/i, "Pinterest"],
+  [/snapchat/i, "Snapchat"],
+  [/reddit/i, "Reddit"],
+  [/spotify/i, "Spotify"],
+  [/threads/i, "Threads"],
+  [/discord/i, "Discord"],
+];
+
+function detectPlatform(category: string, name: string): string {
+  const hay = `${category} ${name}`;
+  for (const [rx, label] of PLATFORM_KEYWORDS) if (rx.test(hay)) return label;
+  return "Other";
+}
+
+async function fetchAppSettings(supabaseAdmin: any) {
+  const { data } = await supabaseAdmin.from("app_settings").select("fx_rate_ngn_per_usd, markup_multiplier").eq("id", 1).maybeSingle();
+  const fx = Number(data?.fx_rate_ngn_per_usd ?? 1600);
+  const markup = Number(data?.markup_multiplier ?? 1.8);
+  return { fx, markup };
+}
+
+/**
+ * Core routine: fetches the upstream catalog and upserts services keyed on (provider, provider_service_id).
+ * - New provider services are inserted as inactive (admin reviews before showing to users).
+ * - For rows where price_is_manual = false, price_per_unit / min / max are refreshed.
+ * - provider_price_usd is ALWAYS refreshed so we can spot drift.
+ * Returns a summary.
+ */
+export async function runCatalogImport(opts: { createNew: boolean }) {
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  const services = await callProvider({ action: "services" });
+  if (!Array.isArray(services)) throw new Error("Provider did not return a services array");
+
+  const { fx, markup } = await fetchAppSettings(supabaseAdmin);
+
+  const { data: existing } = await supabaseAdmin
+    .from("services")
+    .select("id, provider, provider_service_id, price_is_manual, price_per_unit, min_quantity, max_quantity, is_active")
+    .eq("provider", "thekclaut");
+  const byId = new Map<string, any>();
+  for (const s of existing ?? []) byId.set(String(s.provider_service_id), s);
+
+  let created = 0, updated = 0, priceChanged = 0, skippedManual = 0;
+  const seenIds = new Set<string>();
+
+  for (const svc of services) {
+    const pid = String(svc.service ?? svc.id ?? "").trim();
+    if (!pid) continue;
+    seenIds.add(pid);
+
+    const providerName = String(svc.name ?? "").trim() || `Service ${pid}`;
+    const category = String(svc.category ?? "").trim();
+    const rateNgnPer1000 = Number(svc.rate ?? 0); // thekclaut returns NGN per 1000
+    const minQ = Math.max(1, Number(svc.min ?? 1));
+    const maxQ = Math.max(minQ, Number(svc.max ?? 100000));
+    const providerPriceUsd = rateNgnPer1000; // stored as raw provider rate (NGN/1000) for drift detection
+    // Selling NGN per unit = (rateNgnPer1000 / 1000) * markup_multiplier  (markup_multiplier = 1 + markup%)
+    const ngnPerUnit = +(rateNgnPer1000 / 1000 * markup).toFixed(4);
+    const platform = detectPlatform(category, providerName);
+    void fx; // fx not used for NGN provider; kept in app_settings for schema compatibility
+
+    const row = byId.get(pid);
+    if (!row) {
+      if (!opts.createNew) continue;
+      const { error } = await supabaseAdmin.from("services").insert({
+        platform, name: providerName, description: category || null, category: category || null,
+        price_per_unit: ngnPerUnit, min_quantity: minQ, max_quantity: maxQ,
+        provider: "thekclaut", provider_service_id: pid, provider_price_usd: providerPriceUsd,
+        price_is_manual: false, is_active: false, // requires admin to enable
+      });
+      if (!error) created++;
+      continue;
+    }
+
+    const patch: Record<string, any> = { provider_price_usd: providerPriceUsd };
+    if (!row.price_is_manual) {
+      if (Number(row.price_per_unit) !== ngnPerUnit) { patch.price_per_unit = ngnPerUnit; priceChanged++; }
+      patch.min_quantity = minQ;
+      patch.max_quantity = maxQ;
+    } else {
+      skippedManual++;
+    }
+    const { error } = await supabaseAdmin.from("services").update(patch as any).eq("id", row.id);
+    if (!error) updated++;
+  }
+
+  // Mark mappings whose provider ID vanished upstream
+  const staleIds: string[] = [];
+  for (const [pid, row] of byId.entries()) if (!seenIds.has(pid)) staleIds.push(row.id);
+
+  return { totalUpstream: services.length, created, updated, priceChanged, skippedManual, stale: staleIds.length, staleIds };
+}
+
+/** Admin: import provider catalog into the DB (creates new rows as hidden, refreshes prices). */
+export const importProviderCatalog = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    await assertAdmin(context);
+    return runCatalogImport({ createNew: true });
+  });
+
+/** Admin: verify that every mapped provider_service_id still exists upstream and prices match. */
+export const verifyServiceMappings = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    await assertAdmin(context);
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const services = await callProvider({ action: "services" });
+    if (!Array.isArray(services)) throw new Error("Provider did not return a services array");
+    const upstream = new Map<string, any>();
+    for (const s of services) upstream.set(String(s.service ?? s.id ?? ""), s);
+
+    const { data: mapped } = await supabaseAdmin
+      .from("services")
+      .select("id, platform, name, provider_service_id, provider, provider_price_usd, is_active")
+      .not("provider_service_id", "is", null);
+
+    const valid: any[] = [], stale: any[] = [], drift: any[] = [];
+    for (const row of mapped ?? []) {
+      const pid = String(row.provider_service_id);
+      const up = upstream.get(pid);
+      if (!up) { stale.push(row); continue; }
+      const upstreamPrice = Number(up.rate ?? 0);
+      if (row.provider_price_usd != null && Math.abs(Number(row.provider_price_usd) - upstreamPrice) > 0.0001) {
+        drift.push({ ...row, upstream_price_usd: upstreamPrice });
+      } else {
+        valid.push(row);
+      }
+    }
+    return { totalMapped: (mapped ?? []).length, valid: valid.length, stale, drift };
+  });
