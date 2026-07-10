@@ -386,7 +386,7 @@ export const placeProductOrder = createServerFn({ method: "POST" })
         await supabaseAdmin.from("transactions").insert({ user_id: context.userId, type: "credit", amount: (order as any).price, description: `Refund: ${e.message}`, related_order_id: (order as any).id });
       }
       await supabaseAdmin.from("orders").update({
-        status: "failed", error_message: `Provider submit failed: ${e.message}`, updated_at: new Date().toISOString(),
+        status: "cancelled", error_message: `Provider submit failed: ${e.message}`, updated_at: new Date().toISOString(),
       }).eq("id", (order as any).id);
       return { ok: false as const, error: e.message };
     }
