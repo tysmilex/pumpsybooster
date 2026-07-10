@@ -1,0 +1,2 @@
+REVOKE EXECUTE ON FUNCTION public.place_product_order(UUID, UUID, TEXT, INTEGER) FROM PUBLIC, authenticated, anon;
+GRANT EXECUTE ON FUNCTION public.place_product_order(UUID, UUID, TEXT, INTEGER) TO service_role;
