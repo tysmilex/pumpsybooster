@@ -32,6 +32,7 @@ import { Route as Char91DotwellKnownChar93OauthProtectedResourceRouteImport } fr
 import { Route as Char91DotmcpChar93ListToolsRouteImport } from './routes/[.mcp]/list-tools'
 import { Route as Char91DotmcpChar93InvokeToolToolRouteImport } from './routes/[.mcp]/invoke-tool/$tool'
 import { Route as ApiPublicHooksSyncServicesRouteImport } from './routes/api/public/hooks/sync-services'
+import { Route as ApiPublicHooksSyncProviderCatalogRouteImport } from './routes/api/public/hooks/sync-provider-catalog'
 import { Route as ApiPublicHooksSyncOrdersRouteImport } from './routes/api/public/hooks/sync-orders'
 import { Route as ApiPublicHooksPaystackRouteImport } from './routes/api/public/hooks/paystack'
 
@@ -153,6 +154,12 @@ const ApiPublicHooksSyncServicesRoute =
     path: '/api/public/hooks/sync-services',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiPublicHooksSyncProviderCatalogRoute =
+  ApiPublicHooksSyncProviderCatalogRouteImport.update({
+    id: '/api/public/hooks/sync-provider-catalog',
+    path: '/api/public/hooks/sync-provider-catalog',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiPublicHooksSyncOrdersRoute =
   ApiPublicHooksSyncOrdersRouteImport.update({
     id: '/api/public/hooks/sync-orders',
@@ -189,6 +196,7 @@ export interface FileRoutesByFullPath {
   '/.mcp/invoke-tool/$tool': typeof Char91DotmcpChar93InvokeToolToolRoute
   '/api/public/hooks/paystack': typeof ApiPublicHooksPaystackRoute
   '/api/public/hooks/sync-orders': typeof ApiPublicHooksSyncOrdersRoute
+  '/api/public/hooks/sync-provider-catalog': typeof ApiPublicHooksSyncProviderCatalogRoute
   '/api/public/hooks/sync-services': typeof ApiPublicHooksSyncServicesRoute
 }
 export interface FileRoutesByTo {
@@ -214,6 +222,7 @@ export interface FileRoutesByTo {
   '/.mcp/invoke-tool/$tool': typeof Char91DotmcpChar93InvokeToolToolRoute
   '/api/public/hooks/paystack': typeof ApiPublicHooksPaystackRoute
   '/api/public/hooks/sync-orders': typeof ApiPublicHooksSyncOrdersRoute
+  '/api/public/hooks/sync-provider-catalog': typeof ApiPublicHooksSyncProviderCatalogRoute
   '/api/public/hooks/sync-services': typeof ApiPublicHooksSyncServicesRoute
 }
 export interface FileRoutesById {
@@ -242,6 +251,7 @@ export interface FileRoutesById {
   '/.mcp/invoke-tool/$tool': typeof Char91DotmcpChar93InvokeToolToolRoute
   '/api/public/hooks/paystack': typeof ApiPublicHooksPaystackRoute
   '/api/public/hooks/sync-orders': typeof ApiPublicHooksSyncOrdersRoute
+  '/api/public/hooks/sync-provider-catalog': typeof ApiPublicHooksSyncProviderCatalogRoute
   '/api/public/hooks/sync-services': typeof ApiPublicHooksSyncServicesRoute
 }
 export interface FileRouteTypes {
@@ -270,6 +280,7 @@ export interface FileRouteTypes {
     | '/.mcp/invoke-tool/$tool'
     | '/api/public/hooks/paystack'
     | '/api/public/hooks/sync-orders'
+    | '/api/public/hooks/sync-provider-catalog'
     | '/api/public/hooks/sync-services'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -295,6 +306,7 @@ export interface FileRouteTypes {
     | '/.mcp/invoke-tool/$tool'
     | '/api/public/hooks/paystack'
     | '/api/public/hooks/sync-orders'
+    | '/api/public/hooks/sync-provider-catalog'
     | '/api/public/hooks/sync-services'
   id:
     | '__root__'
@@ -322,6 +334,7 @@ export interface FileRouteTypes {
     | '/.mcp/invoke-tool/$tool'
     | '/api/public/hooks/paystack'
     | '/api/public/hooks/sync-orders'
+    | '/api/public/hooks/sync-provider-catalog'
     | '/api/public/hooks/sync-services'
   fileRoutesById: FileRoutesById
 }
@@ -336,6 +349,7 @@ export interface RootRouteChildren {
   Char91DotmcpChar93InvokeToolToolRoute: typeof Char91DotmcpChar93InvokeToolToolRoute
   ApiPublicHooksPaystackRoute: typeof ApiPublicHooksPaystackRoute
   ApiPublicHooksSyncOrdersRoute: typeof ApiPublicHooksSyncOrdersRoute
+  ApiPublicHooksSyncProviderCatalogRoute: typeof ApiPublicHooksSyncProviderCatalogRoute
   ApiPublicHooksSyncServicesRoute: typeof ApiPublicHooksSyncServicesRoute
 }
 
@@ -502,6 +516,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicHooksSyncServicesRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/hooks/sync-provider-catalog': {
+      id: '/api/public/hooks/sync-provider-catalog'
+      path: '/api/public/hooks/sync-provider-catalog'
+      fullPath: '/api/public/hooks/sync-provider-catalog'
+      preLoaderRoute: typeof ApiPublicHooksSyncProviderCatalogRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/hooks/sync-orders': {
       id: '/api/public/hooks/sync-orders'
       path: '/api/public/hooks/sync-orders'
@@ -578,6 +599,8 @@ const rootRouteChildren: RootRouteChildren = {
   Char91DotmcpChar93InvokeToolToolRoute: Char91DotmcpChar93InvokeToolToolRoute,
   ApiPublicHooksPaystackRoute: ApiPublicHooksPaystackRoute,
   ApiPublicHooksSyncOrdersRoute: ApiPublicHooksSyncOrdersRoute,
+  ApiPublicHooksSyncProviderCatalogRoute:
+    ApiPublicHooksSyncProviderCatalogRoute,
   ApiPublicHooksSyncServicesRoute: ApiPublicHooksSyncServicesRoute,
 }
 export const routeTree = rootRouteImport
