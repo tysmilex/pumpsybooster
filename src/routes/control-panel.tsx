@@ -4,7 +4,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { ensureSeedAdmin } from "@/lib/admin/admin.functions";
-import { LayoutDashboard, ListOrdered, Users, Wrench, LineChart, ScrollText, Bell, Settings, LogOut, Lock, Loader2 } from "lucide-react";
+import { LayoutDashboard, ListOrdered, Users, Wrench, Package, LineChart, ScrollText, Bell, Settings, LogOut, Lock, Loader2 } from "lucide-react";
 
 export const Route = createFileRoute("/control-panel")({
   ssr: false,
@@ -17,6 +17,7 @@ const NAV: NavItem[] = [
   { to: "/control-panel", label: "Dashboard", icon: LayoutDashboard, exact: true },
   { to: "/control-panel/orders", label: "Orders", icon: ListOrdered },
   { to: "/control-panel/customers", label: "Customers", icon: Users },
+  { to: "/control-panel/catalog", label: "Catalog", icon: Package },
   { to: "/control-panel/services", label: "Services", icon: Wrench },
   { to: "/control-panel/financials", label: "Financials", icon: LineChart },
   { to: "/control-panel/audit", label: "Audit Log", icon: ScrollText },

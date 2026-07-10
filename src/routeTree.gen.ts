@@ -20,6 +20,7 @@ import { Route as ControlPanelServicesRouteImport } from './routes/control-panel
 import { Route as ControlPanelOrdersRouteImport } from './routes/control-panel.orders'
 import { Route as ControlPanelFinancialsRouteImport } from './routes/control-panel.financials'
 import { Route as ControlPanelCustomersRouteImport } from './routes/control-panel.customers'
+import { Route as ControlPanelCatalogRouteImport } from './routes/control-panel.catalog'
 import { Route as ControlPanelAuditRouteImport } from './routes/control-panel.audit'
 import { Route as ControlPanelAlertsRouteImport } from './routes/control-panel.alerts'
 import { Route as AuthenticatedWalletRouteImport } from './routes/_authenticated/wallet'
@@ -86,6 +87,11 @@ const ControlPanelFinancialsRoute = ControlPanelFinancialsRouteImport.update({
 const ControlPanelCustomersRoute = ControlPanelCustomersRouteImport.update({
   id: '/customers',
   path: '/customers',
+  getParentRoute: () => ControlPanelRoute,
+} as any)
+const ControlPanelCatalogRoute = ControlPanelCatalogRouteImport.update({
+  id: '/catalog',
+  path: '/catalog',
   getParentRoute: () => ControlPanelRoute,
 } as any)
 const ControlPanelAuditRoute = ControlPanelAuditRouteImport.update({
@@ -173,6 +179,7 @@ export interface FileRoutesByFullPath {
   '/wallet': typeof AuthenticatedWalletRoute
   '/control-panel/alerts': typeof ControlPanelAlertsRoute
   '/control-panel/audit': typeof ControlPanelAuditRoute
+  '/control-panel/catalog': typeof ControlPanelCatalogRoute
   '/control-panel/customers': typeof ControlPanelCustomersRoute
   '/control-panel/financials': typeof ControlPanelFinancialsRoute
   '/control-panel/orders': typeof ControlPanelOrdersRoute
@@ -197,6 +204,7 @@ export interface FileRoutesByTo {
   '/wallet': typeof AuthenticatedWalletRoute
   '/control-panel/alerts': typeof ControlPanelAlertsRoute
   '/control-panel/audit': typeof ControlPanelAuditRoute
+  '/control-panel/catalog': typeof ControlPanelCatalogRoute
   '/control-panel/customers': typeof ControlPanelCustomersRoute
   '/control-panel/financials': typeof ControlPanelFinancialsRoute
   '/control-panel/orders': typeof ControlPanelOrdersRoute
@@ -224,6 +232,7 @@ export interface FileRoutesById {
   '/_authenticated/wallet': typeof AuthenticatedWalletRoute
   '/control-panel/alerts': typeof ControlPanelAlertsRoute
   '/control-panel/audit': typeof ControlPanelAuditRoute
+  '/control-panel/catalog': typeof ControlPanelCatalogRoute
   '/control-panel/customers': typeof ControlPanelCustomersRoute
   '/control-panel/financials': typeof ControlPanelFinancialsRoute
   '/control-panel/orders': typeof ControlPanelOrdersRoute
@@ -251,6 +260,7 @@ export interface FileRouteTypes {
     | '/wallet'
     | '/control-panel/alerts'
     | '/control-panel/audit'
+    | '/control-panel/catalog'
     | '/control-panel/customers'
     | '/control-panel/financials'
     | '/control-panel/orders'
@@ -275,6 +285,7 @@ export interface FileRouteTypes {
     | '/wallet'
     | '/control-panel/alerts'
     | '/control-panel/audit'
+    | '/control-panel/catalog'
     | '/control-panel/customers'
     | '/control-panel/financials'
     | '/control-panel/orders'
@@ -301,6 +312,7 @@ export interface FileRouteTypes {
     | '/_authenticated/wallet'
     | '/control-panel/alerts'
     | '/control-panel/audit'
+    | '/control-panel/catalog'
     | '/control-panel/customers'
     | '/control-panel/financials'
     | '/control-panel/orders'
@@ -404,6 +416,13 @@ declare module '@tanstack/react-router' {
       path: '/customers'
       fullPath: '/control-panel/customers'
       preLoaderRoute: typeof ControlPanelCustomersRouteImport
+      parentRoute: typeof ControlPanelRoute
+    }
+    '/control-panel/catalog': {
+      id: '/control-panel/catalog'
+      path: '/catalog'
+      fullPath: '/control-panel/catalog'
+      preLoaderRoute: typeof ControlPanelCatalogRouteImport
       parentRoute: typeof ControlPanelRoute
     }
     '/control-panel/audit': {
@@ -522,6 +541,7 @@ const AuthenticatedRouteRouteWithChildren =
 interface ControlPanelRouteChildren {
   ControlPanelAlertsRoute: typeof ControlPanelAlertsRoute
   ControlPanelAuditRoute: typeof ControlPanelAuditRoute
+  ControlPanelCatalogRoute: typeof ControlPanelCatalogRoute
   ControlPanelCustomersRoute: typeof ControlPanelCustomersRoute
   ControlPanelFinancialsRoute: typeof ControlPanelFinancialsRoute
   ControlPanelOrdersRoute: typeof ControlPanelOrdersRoute
@@ -533,6 +553,7 @@ interface ControlPanelRouteChildren {
 const ControlPanelRouteChildren: ControlPanelRouteChildren = {
   ControlPanelAlertsRoute: ControlPanelAlertsRoute,
   ControlPanelAuditRoute: ControlPanelAuditRoute,
+  ControlPanelCatalogRoute: ControlPanelCatalogRoute,
   ControlPanelCustomersRoute: ControlPanelCustomersRoute,
   ControlPanelFinancialsRoute: ControlPanelFinancialsRoute,
   ControlPanelOrdersRoute: ControlPanelOrdersRoute,
