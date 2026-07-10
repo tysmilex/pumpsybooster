@@ -72,6 +72,7 @@ export type Database = {
           id: number
           jap_api_url: string
           markup_multiplier: number
+          markup_percent: number
           updated_at: string
         }
         Insert: {
@@ -80,6 +81,7 @@ export type Database = {
           id?: number
           jap_api_url?: string
           markup_multiplier?: number
+          markup_percent?: number
           updated_at?: string
         }
         Update: {
@@ -88,6 +90,7 @@ export type Database = {
           id?: number
           jap_api_url?: string
           markup_multiplier?: number
+          markup_percent?: number
           updated_at?: string
         }
         Relationships: []
@@ -165,10 +168,12 @@ export type Database = {
           link: string
           notes: string | null
           price: number
+          product_id: string | null
           provider: string | null
           provider_cost_ngn: number | null
           provider_order_id: string | null
           provider_raw: Json | null
+          provider_service_id_snapshot: string | null
           provider_status: string | null
           quantity: number
           remains: number | null
@@ -187,10 +192,12 @@ export type Database = {
           link: string
           notes?: string | null
           price: number
+          product_id?: string | null
           provider?: string | null
           provider_cost_ngn?: number | null
           provider_order_id?: string | null
           provider_raw?: Json | null
+          provider_service_id_snapshot?: string | null
           provider_status?: string | null
           quantity: number
           remains?: number | null
@@ -209,10 +216,12 @@ export type Database = {
           link?: string
           notes?: string | null
           price?: number
+          product_id?: string | null
           provider?: string | null
           provider_cost_ngn?: number | null
           provider_order_id?: string | null
           provider_raw?: Json | null
+          provider_service_id_snapshot?: string | null
           provider_status?: string | null
           quantity?: number
           remains?: number | null
@@ -224,6 +233,13 @@ export type Database = {
         }
         Relationships: [
           {
+            foreignKeyName: "orders_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "orders_service_id_fkey"
             columns: ["service_id"]
             isOneToOne: false
@@ -231,6 +247,51 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      products: {
+        Row: {
+          category: string | null
+          created_at: string
+          description: string | null
+          disabled_reason: string | null
+          display_name: string
+          id: string
+          is_active: boolean
+          platform: string
+          provider: string
+          provider_service_id: string
+          sort_order: number
+          updated_at: string
+        }
+        Insert: {
+          category?: string | null
+          created_at?: string
+          description?: string | null
+          disabled_reason?: string | null
+          display_name: string
+          id?: string
+          is_active?: boolean
+          platform: string
+          provider?: string
+          provider_service_id: string
+          sort_order?: number
+          updated_at?: string
+        }
+        Update: {
+          category?: string | null
+          created_at?: string
+          description?: string | null
+          disabled_reason?: string | null
+          display_name?: string
+          id?: string
+          is_active?: boolean
+          platform?: string
+          provider?: string
+          provider_service_id?: string
+          sort_order?: number
+          updated_at?: string
+        }
+        Relationships: []
       }
       provider_balance_cache: {
         Row: {
@@ -256,6 +317,63 @@ export type Database = {
           error?: string | null
           fetched_at?: string
           id?: number
+        }
+        Relationships: []
+      }
+      provider_services: {
+        Row: {
+          cancellable: boolean
+          category: string | null
+          cost_per_1k: number
+          created_at: string
+          id: string
+          last_synced_at: string
+          max_order: number
+          min_order: number
+          name: string
+          platform: string | null
+          provider: string
+          raw: Json | null
+          refill: boolean
+          service_id: string
+          service_type: string | null
+          updated_at: string
+        }
+        Insert: {
+          cancellable?: boolean
+          category?: string | null
+          cost_per_1k: number
+          created_at?: string
+          id?: string
+          last_synced_at?: string
+          max_order?: number
+          min_order?: number
+          name: string
+          platform?: string | null
+          provider?: string
+          raw?: Json | null
+          refill?: boolean
+          service_id: string
+          service_type?: string | null
+          updated_at?: string
+        }
+        Update: {
+          cancellable?: boolean
+          category?: string | null
+          cost_per_1k?: number
+          created_at?: string
+          id?: string
+          last_synced_at?: string
+          max_order?: number
+          min_order?: number
+          name?: string
+          platform?: string | null
+          provider?: string
+          raw?: Json | null
+          refill?: boolean
+          service_id?: string
+          service_type?: string | null
+          updated_at?: string
         }
         Relationships: []
       }
@@ -536,10 +654,12 @@ export type Database = {
           link: string
           notes: string | null
           price: number
+          product_id: string | null
           provider: string | null
           provider_cost_ngn: number | null
           provider_order_id: string | null
           provider_raw: Json | null
+          provider_service_id_snapshot: string | null
           provider_status: string | null
           quantity: number
           remains: number | null
@@ -572,10 +692,50 @@ export type Database = {
           link: string
           notes: string | null
           price: number
+          product_id: string | null
           provider: string | null
           provider_cost_ngn: number | null
           provider_order_id: string | null
           provider_raw: Json | null
+          provider_service_id_snapshot: string | null
+          provider_status: string | null
+          quantity: number
+          remains: number | null
+          service_id: string
+          start_count: number | null
+          status: Database["public"]["Enums"]["order_status"]
+          updated_at: string
+          user_id: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "orders"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      place_product_order: {
+        Args: {
+          p_link: string
+          p_product_id: string
+          p_quantity: number
+          p_user_id: string
+        }
+        Returns: {
+          admin_notes: string | null
+          created_at: string
+          error_message: string | null
+          id: string
+          last_synced_at: string | null
+          link: string
+          notes: string | null
+          price: number
+          product_id: string | null
+          provider: string | null
+          provider_cost_ngn: number | null
+          provider_order_id: string | null
+          provider_raw: Json | null
+          provider_service_id_snapshot: string | null
           provider_status: string | null
           quantity: number
           remains: number | null
@@ -603,10 +763,12 @@ export type Database = {
           link: string
           notes: string | null
           price: number
+          product_id: string | null
           provider: string | null
           provider_cost_ngn: number | null
           provider_order_id: string | null
           provider_raw: Json | null
+          provider_service_id_snapshot: string | null
           provider_status: string | null
           quantity: number
           remains: number | null
