@@ -1,0 +1,586 @@
+[
+  {
+    "platform": "Instagram",
+    "category": "Followers",
+    "display_name": "Followers | No Refill (basic)",
+    "provider_cost_per_1k_ngn": 441.2,
+    "suggested_markup": 0.5,
+    "notes": "Cheapest tier, no guarantee"
+  },
+  {
+    "platform": "Instagram",
+    "category": "Followers",
+    "display_name": "Followers | No Refill (higher volume)",
+    "provider_cost_per_1k_ngn": 863.88,
+    "suggested_markup": 0.5,
+    "notes": null
+  },
+  {
+    "platform": "Instagram",
+    "category": "Followers",
+    "display_name": "Followers | High Quality | No Refill",
+    "provider_cost_per_1k_ngn": 1661.07,
+    "suggested_markup": 0.45,
+    "notes": null
+  },
+  {
+    "platform": "Instagram",
+    "category": "Followers",
+    "display_name": "Followers | High Quality | No Refill | Recommended",
+    "provider_cost_per_1k_ngn": 2204.29,
+    "suggested_markup": 0.45,
+    "notes": "Best balance of quality/price"
+  },
+  {
+    "platform": "Instagram",
+    "category": "Followers",
+    "display_name": "Followers | 15 Days Refill",
+    "provider_cost_per_1k_ngn": 2555.38,
+    "suggested_markup": 0.4,
+    "notes": "Refill guarantee"
+  },
+  {
+    "platform": "Instagram",
+    "category": "Followers",
+    "display_name": "Followers | 20 Days Refill",
+    "provider_cost_per_1k_ngn": 2964.26,
+    "suggested_markup": 0.4,
+    "notes": null
+  },
+  {
+    "platform": "Instagram",
+    "category": "Followers",
+    "display_name": "Followers | Premium Non-Drop",
+    "provider_cost_per_1k_ngn": 3408.97,
+    "suggested_markup": 0.35,
+    "notes": "Highest retention"
+  },
+  {
+    "platform": "Instagram",
+    "category": "Followers",
+    "display_name": "Followers | Nigerian (targeted)",
+    "provider_cost_per_1k_ngn": 12495.0,
+    "suggested_markup": 0.3,
+    "notes": "Local/targeted premium"
+  },
+  {
+    "platform": "Instagram",
+    "category": "Likes",
+    "display_name": "Likes | No Refill (basic)",
+    "provider_cost_per_1k_ngn": 134.67,
+    "suggested_markup": 0.6,
+    "notes": "Best margin service"
+  },
+  {
+    "platform": "Instagram",
+    "category": "Likes",
+    "display_name": "Likes | No Refill",
+    "provider_cost_per_1k_ngn": 150.92,
+    "suggested_markup": 0.6,
+    "notes": null
+  },
+  {
+    "platform": "Instagram",
+    "category": "Likes",
+    "display_name": "Likes | High Quality | No Refill | Recommended",
+    "provider_cost_per_1k_ngn": 598.71,
+    "suggested_markup": 0.5,
+    "notes": null
+  },
+  {
+    "platform": "Instagram",
+    "category": "Likes",
+    "display_name": "Likes | Non-Drop",
+    "provider_cost_per_1k_ngn": 648.74,
+    "suggested_markup": 0.45,
+    "notes": null
+  },
+  {
+    "platform": "Instagram",
+    "category": "Views",
+    "display_name": "Views | No Refill",
+    "provider_cost_per_1k_ngn": 1.85,
+    "suggested_markup": 0.8,
+    "notes": "Extremely cheap, high margin %"
+  },
+  {
+    "platform": "Instagram",
+    "category": "Views",
+    "display_name": "Views | 15 Days Refill",
+    "provider_cost_per_1k_ngn": 4.22,
+    "suggested_markup": 0.7,
+    "notes": null
+  },
+  {
+    "platform": "Instagram",
+    "category": "Reel Views",
+    "display_name": "Reel Views | No Refill",
+    "provider_cost_per_1k_ngn": 25.72,
+    "suggested_markup": 0.6,
+    "notes": null
+  },
+  {
+    "platform": "Instagram",
+    "category": "Comments",
+    "display_name": "Comments | Random",
+    "provider_cost_per_1k_ngn": 1256.51,
+    "suggested_markup": 0.4,
+    "notes": null
+  },
+  {
+    "platform": "Instagram",
+    "category": "Comments",
+    "display_name": "Comments | Custom",
+    "provider_cost_per_1k_ngn": 1365.77,
+    "suggested_markup": 0.4,
+    "notes": "Client picks comment text"
+  },
+  {
+    "platform": "Instagram",
+    "category": "Comments",
+    "display_name": "Comments | Nigerian Random",
+    "provider_cost_per_1k_ngn": 12460.0,
+    "suggested_markup": 0.3,
+    "notes": null
+  },
+  {
+    "platform": "Instagram",
+    "category": "Story Views",
+    "display_name": "Story Views | No Refill",
+    "provider_cost_per_1k_ngn": 330.04,
+    "suggested_markup": 0.5,
+    "notes": null
+  },
+  {
+    "platform": "Instagram",
+    "category": "Saves",
+    "display_name": "Saves | No Refill",
+    "provider_cost_per_1k_ngn": 285.7,
+    "suggested_markup": 0.5,
+    "notes": null
+  },
+  {
+    "platform": "Instagram",
+    "category": "Auto Views (Video/Reel/IGTV)",
+    "display_name": "Auto Views (Video/Reel/IGTV)",
+    "provider_cost_per_1k_ngn": 43.21,
+    "suggested_markup": 0.6,
+    "notes": "Subscription-style auto service"
+  },
+  {
+    "platform": "TikTok",
+    "category": "Followers",
+    "display_name": "Followers | No Refill",
+    "provider_cost_per_1k_ngn": 2908.41,
+    "suggested_markup": 0.4,
+    "notes": null
+  },
+  {
+    "platform": "TikTok",
+    "category": "Followers",
+    "display_name": "Followers | High Quality | No Refill | Recommended",
+    "provider_cost_per_1k_ngn": 5242.57,
+    "suggested_markup": 0.35,
+    "notes": null
+  },
+  {
+    "platform": "TikTok",
+    "category": "Followers",
+    "display_name": "Followers | 30 Days Refill",
+    "provider_cost_per_1k_ngn": 6940.29,
+    "suggested_markup": 0.35,
+    "notes": null
+  },
+  {
+    "platform": "TikTok",
+    "category": "Followers",
+    "display_name": "Followers | Nigerian (targeted)",
+    "provider_cost_per_1k_ngn": 13272.0,
+    "suggested_markup": 0.3,
+    "notes": null
+  },
+  {
+    "platform": "TikTok",
+    "category": "Likes",
+    "display_name": "Likes | No Refill",
+    "provider_cost_per_1k_ngn": 120.06,
+    "suggested_markup": 0.6,
+    "notes": "Best margin service"
+  },
+  {
+    "platform": "TikTok",
+    "category": "Likes",
+    "display_name": "Likes | High Quality | No Refill",
+    "provider_cost_per_1k_ngn": 249.42,
+    "suggested_markup": 0.55,
+    "notes": null
+  },
+  {
+    "platform": "TikTok",
+    "category": "Likes",
+    "display_name": "Likes | 30 Days Refill",
+    "provider_cost_per_1k_ngn": 553.91,
+    "suggested_markup": 0.45,
+    "notes": null
+  },
+  {
+    "platform": "TikTok",
+    "category": "Views",
+    "display_name": "Views | No Refill",
+    "provider_cost_per_1k_ngn": 7.37,
+    "suggested_markup": 0.8,
+    "notes": "Extremely cheap, high margin %"
+  },
+  {
+    "platform": "TikTok",
+    "category": "Views",
+    "display_name": "Views | 30 Days Refill",
+    "provider_cost_per_1k_ngn": 229.42,
+    "suggested_markup": 0.6,
+    "notes": null
+  },
+  {
+    "platform": "TikTok",
+    "category": "Comments",
+    "display_name": "Comments | Random",
+    "provider_cost_per_1k_ngn": 4162.0,
+    "suggested_markup": 0.35,
+    "notes": null
+  },
+  {
+    "platform": "TikTok",
+    "category": "Comments",
+    "display_name": "Comments | Custom",
+    "provider_cost_per_1k_ngn": 8329.77,
+    "suggested_markup": 0.3,
+    "notes": null
+  },
+  {
+    "platform": "TikTok",
+    "category": "Shares",
+    "display_name": "Shares | No Refill",
+    "provider_cost_per_1k_ngn": 180.16,
+    "suggested_markup": 0.55,
+    "notes": null
+  },
+  {
+    "platform": "TikTok",
+    "category": "Saves",
+    "display_name": "Saves | No Refill",
+    "provider_cost_per_1k_ngn": 192.1,
+    "suggested_markup": 0.55,
+    "notes": null
+  },
+  {
+    "platform": "Facebook",
+    "category": "Page Followers",
+    "display_name": "Page Followers | No Refill",
+    "provider_cost_per_1k_ngn": 474.78,
+    "suggested_markup": 0.5,
+    "notes": null
+  },
+  {
+    "platform": "Facebook",
+    "category": "Page Likes",
+    "display_name": "Page Likes | No Refill",
+    "provider_cost_per_1k_ngn": 611.55,
+    "suggested_markup": 0.5,
+    "notes": null
+  },
+  {
+    "platform": "Facebook",
+    "category": "Page Followers",
+    "display_name": "Page Followers | Nigerian (targeted)",
+    "provider_cost_per_1k_ngn": 16198.0,
+    "suggested_markup": 0.3,
+    "notes": null
+  },
+  {
+    "platform": "Facebook",
+    "category": "Post Likes",
+    "display_name": "Post Likes | No Refill",
+    "provider_cost_per_1k_ngn": 598.77,
+    "suggested_markup": 0.5,
+    "notes": null
+  },
+  {
+    "platform": "Facebook",
+    "category": "Comments",
+    "display_name": "Comments | Random",
+    "provider_cost_per_1k_ngn": 2157.48,
+    "suggested_markup": 0.35,
+    "notes": null
+  },
+  {
+    "platform": "Facebook",
+    "category": "Comments",
+    "display_name": "Comments | Custom",
+    "provider_cost_per_1k_ngn": 1305.89,
+    "suggested_markup": 0.4,
+    "notes": null
+  },
+  {
+    "platform": "Facebook",
+    "category": "Post Shares",
+    "display_name": "Post Shares | No Refill",
+    "provider_cost_per_1k_ngn": 2694.56,
+    "suggested_markup": 0.35,
+    "notes": null
+  },
+  {
+    "platform": "Facebook",
+    "category": "Video Views",
+    "display_name": "Video Views | No Refill",
+    "provider_cost_per_1k_ngn": 110.64,
+    "suggested_markup": 0.65,
+    "notes": null
+  },
+  {
+    "platform": "Facebook",
+    "category": "Story Views",
+    "display_name": "Story Views | No Refill",
+    "provider_cost_per_1k_ngn": 1715.16,
+    "suggested_markup": 0.35,
+    "notes": null
+  },
+  {
+    "platform": "Facebook",
+    "category": "Group Members",
+    "display_name": "Group Members | No Refill",
+    "provider_cost_per_1k_ngn": 2622.38,
+    "suggested_markup": 0.35,
+    "notes": null
+  },
+  {
+    "platform": "YouTube",
+    "category": "Views",
+    "display_name": "Views | No Refill",
+    "provider_cost_per_1k_ngn": 2555.6,
+    "suggested_markup": 0.35,
+    "notes": null
+  },
+  {
+    "platform": "YouTube",
+    "category": "Watch Time",
+    "display_name": "Watch Time | No Refill",
+    "provider_cost_per_1k_ngn": 29741.14,
+    "suggested_markup": 0.2,
+    "notes": "Premium/monetization-relevant service"
+  },
+  {
+    "platform": "YouTube",
+    "category": "Likes",
+    "display_name": "Likes | No Refill",
+    "provider_cost_per_1k_ngn": 14252.17,
+    "suggested_markup": 0.25,
+    "notes": null
+  },
+  {
+    "platform": "YouTube",
+    "category": "Shorts Views",
+    "display_name": "Shorts Views | No Refill",
+    "provider_cost_per_1k_ngn": 5254.58,
+    "suggested_markup": 0.3,
+    "notes": null
+  },
+  {
+    "platform": "YouTube",
+    "category": "Shorts Likes",
+    "display_name": "Shorts Likes | No Refill",
+    "provider_cost_per_1k_ngn": 11778.75,
+    "suggested_markup": 0.25,
+    "notes": null
+  },
+  {
+    "platform": "YouTube",
+    "category": "Custom Comment",
+    "display_name": "Custom Comment | No Refill",
+    "provider_cost_per_1k_ngn": 9029.56,
+    "suggested_markup": 0.25,
+    "notes": null
+  },
+  {
+    "platform": "Twitter",
+    "category": "Followers",
+    "display_name": "Followers | Quality account | No Refill",
+    "provider_cost_per_1k_ngn": 9914.09,
+    "suggested_markup": 0.3,
+    "notes": null
+  },
+  {
+    "platform": "Twitter",
+    "category": "Followers",
+    "display_name": "Followers | 30 Days Refill",
+    "provider_cost_per_1k_ngn": 17099.16,
+    "suggested_markup": 0.25,
+    "notes": null
+  },
+  {
+    "platform": "Twitter",
+    "category": "Followers",
+    "display_name": "Followers | Nigerian (targeted)",
+    "provider_cost_per_1k_ngn": 64621.05,
+    "suggested_markup": 0.2,
+    "notes": "Very scarce supply, price accordingly"
+  },
+  {
+    "platform": "Twitter",
+    "category": "Likes",
+    "display_name": "Likes | No Refill",
+    "provider_cost_per_1k_ngn": 5709.62,
+    "suggested_markup": 0.3,
+    "notes": null
+  },
+  {
+    "platform": "Twitter",
+    "category": "Retweets",
+    "display_name": "Retweets | No Refill",
+    "provider_cost_per_1k_ngn": 3105.14,
+    "suggested_markup": 0.35,
+    "notes": null
+  },
+  {
+    "platform": "Twitter",
+    "category": "Tweet Views",
+    "display_name": "Tweet Views | No Refill",
+    "provider_cost_per_1k_ngn": 5.99,
+    "suggested_markup": 0.8,
+    "notes": "Extremely cheap, high margin %"
+  },
+  {
+    "platform": "Twitter",
+    "category": "Impressions",
+    "display_name": "Impressions | No Refill",
+    "provider_cost_per_1k_ngn": 68.11,
+    "suggested_markup": 0.6,
+    "notes": null
+  },
+  {
+    "platform": "Telegram",
+    "category": "Members",
+    "display_name": "Members | No Refill",
+    "provider_cost_per_1k_ngn": 1035.84,
+    "suggested_markup": 0.4,
+    "notes": null
+  },
+  {
+    "platform": "Telegram",
+    "category": "Members",
+    "display_name": "Members | 30 Days Refill",
+    "provider_cost_per_1k_ngn": 3060.18,
+    "suggested_markup": 0.35,
+    "notes": null
+  },
+  {
+    "platform": "Telegram",
+    "category": "Post Views",
+    "display_name": "Post Views | No Refill",
+    "provider_cost_per_1k_ngn": 10.61,
+    "suggested_markup": 0.7,
+    "notes": null
+  },
+  {
+    "platform": "Telegram",
+    "category": "Premium Membership",
+    "display_name": "Premium Membership | 1 Month",
+    "provider_cost_per_1k_ngn": 23115.77,
+    "suggested_markup": 0.25,
+    "notes": null
+  },
+  {
+    "platform": "Telegram",
+    "category": "Post Reactions",
+    "display_name": "Post Reactions",
+    "provider_cost_per_1k_ngn": 164.49,
+    "suggested_markup": 0.55,
+    "notes": null
+  },
+  {
+    "platform": "WhatsApp",
+    "category": "Channel Members",
+    "display_name": "Channel Members | No Refill",
+    "provider_cost_per_1k_ngn": 5588.42,
+    "suggested_markup": 0.3,
+    "notes": null
+  },
+  {
+    "platform": "WhatsApp",
+    "category": "Channel Members",
+    "display_name": "Channel Members | Nigerian (targeted)",
+    "provider_cost_per_1k_ngn": 8648.85,
+    "suggested_markup": 0.25,
+    "notes": null
+  },
+  {
+    "platform": "WhatsApp",
+    "category": "Poll Votes",
+    "display_name": "Poll Votes | No Refill",
+    "provider_cost_per_1k_ngn": 14290.78,
+    "suggested_markup": 0.25,
+    "notes": null
+  },
+  {
+    "platform": "Spotify",
+    "category": "Followers",
+    "display_name": "Followers | No Refill",
+    "provider_cost_per_1k_ngn": 650.51,
+    "suggested_markup": 0.45,
+    "notes": null
+  },
+  {
+    "platform": "Spotify",
+    "category": "Followers",
+    "display_name": "Followers | Nigerian (targeted)",
+    "provider_cost_per_1k_ngn": 772.32,
+    "suggested_markup": 0.4,
+    "notes": null
+  },
+  {
+    "platform": "Spotify",
+    "category": "Plays",
+    "display_name": "Plays | Premium USA Audience",
+    "provider_cost_per_1k_ngn": 1785.95,
+    "suggested_markup": 0.35,
+    "notes": null
+  },
+  {
+    "platform": "Spotify",
+    "category": "Playlist/Album Plays",
+    "display_name": "Playlist/Album Plays | Premium",
+    "provider_cost_per_1k_ngn": 2116.48,
+    "suggested_markup": 0.35,
+    "notes": null
+  },
+  {
+    "platform": "LinkedIn",
+    "category": "Followers",
+    "display_name": "Followers | Profile/Company",
+    "provider_cost_per_1k_ngn": 25513.11,
+    "suggested_markup": 0.2,
+    "notes": "Niche/B2B, low volume expected"
+  },
+  {
+    "platform": "LinkedIn",
+    "category": "Post Likes",
+    "display_name": "Post Likes",
+    "provider_cost_per_1k_ngn": 20410.29,
+    "suggested_markup": 0.2,
+    "notes": null
+  },
+  {
+    "platform": "LinkedIn",
+    "category": "Comments",
+    "display_name": "Comments",
+    "provider_cost_per_1k_ngn": 25015.57,
+    "suggested_markup": 0.2,
+    "notes": null
+  },
+  {
+    "platform": "Website",
+    "category": "Website Traffic",
+    "display_name": "Website Traffic | No Refill",
+    "provider_cost_per_1k_ngn": 1007.4,
+    "suggested_markup": 0.5,
+    "notes": null
+  }
+]
