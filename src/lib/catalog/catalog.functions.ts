@@ -190,7 +190,7 @@ export const createProduct = createServerFn({ method: "POST" })
 /** Admin: update a product. */
 export const updateProduct = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: { id: string; patch: Partial<{ display_name: string; description: string | null; category: string | null; platform: string; provider_service_id: string; is_active: boolean; sort_order: number; disabled_reason: string | null }> }) => d)
+  .inputValidator((d: { id: string; patch: Partial<{ display_name: string; description: string | null; category: string | null; platform: string; provider_service_id: string; is_active: boolean; sort_order: number; disabled_reason: string | null; refill_status: string | null; price_override_per_1k: number | null; avg_time: string | null }> }) => d)
   .handler(async ({ data, context }) => {
     await assertAdmin(context);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
@@ -198,12 +198,125 @@ export const updateProduct = createServerFn({ method: "POST" })
       const { data: ps } = await supabaseAdmin.from("provider_services").select("service_id").eq("provider", "thekclaut").eq("service_id", data.patch.provider_service_id).maybeSingle();
       if (!ps) throw new Error("provider_service_id not found");
     }
+    if (data.patch.price_override_per_1k != null && (!Number.isFinite(data.patch.price_override_per_1k) || data.patch.price_override_per_1k < 0)) {
+      throw new Error("price_override_per_1k must be a non-negative number");
+    }
     const { data: row, error } = await supabaseAdmin.from("products").update(data.patch as any).eq("id", data.id).select().single();
     if (error) throw new Error(error.message);
     await supabaseAdmin.from("admin_audit_log").insert({
       admin_id: context.userId, action: "product_update", entity_type: "product", entity_id: data.id, details: data.patch,
     });
     return row;
+  });
+
+/** Admin: wipe products + provider_services (pre-launch reset). */
+export const wipeCatalog = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    await assertAdmin(context);
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { count: orderCount } = await supabaseAdmin.from("orders").select("id", { count: "exact", head: true });
+    if ((orderCount ?? 0) > 0) throw new Error(`Refusing to wipe: ${orderCount} orders exist`);
+    const { error: e1 } = await supabaseAdmin.from("products").delete().neq("id", "00000000-0000-0000-0000-000000000000");
+    if (e1) throw new Error(`products: ${e1.message}`);
+    const { error: e2 } = await supabaseAdmin.from("provider_services").delete().neq("id", "00000000-0000-0000-0000-000000000000");
+    if (e2) throw new Error(`provider_services: ${e2.message}`);
+    return { ok: true };
+  });
+
+/** Admin: import the bundled live-catalog seed. Verifies each Code against live TheKclaut and inserts as active products using LIVE cost/min/max. */
+export const importLiveCatalog = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    await assertAdmin(context);
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const seed = (await import("./live-catalog.seed.json")).default as Array<{
+      platform: string; category: string | null; code: string; display_name: string;
+      refill_status: string | null; avg_time: string | null;
+    }>;
+
+    const live = await callProvider({ action: "services" });
+    if (!Array.isArray(live)) throw new Error("Provider did not return an array");
+    const liveMap = new Map<string, any>();
+    for (const s of live) liveMap.set(String(s.service ?? s.id ?? "").trim(), s);
+
+    const psRows: any[] = [];
+    const productRows: any[] = [];
+    const missing: Array<{ code: string; display_name: string; platform: string }> = [];
+    const seenCodes = new Set<string>();
+
+    for (const row of seed) {
+      const code = String(row.code).trim();
+      if (seenCodes.has(code)) continue;
+      seenCodes.add(code);
+      const up = liveMap.get(code);
+      if (!up) { missing.push({ code, display_name: row.display_name, platform: row.platform }); continue; }
+      const name = String(up.name ?? row.display_name).trim();
+      const cost = Number(up.rate ?? 0);
+      const min = Math.max(1, Number(up.min ?? 1));
+      const max = Math.max(min, Number(up.max ?? 100000));
+      psRows.push({
+        provider: "thekclaut", service_id: code, name, category: row.category ?? (String(up.category ?? "") || null),
+        platform: row.platform, service_type: up.type ? String(up.type) : null,
+        cost_per_1k: cost, min_order: min, max_order: max,
+        refill: Boolean(up.refill), cancellable: Boolean(up.cancel),
+        raw: up, last_synced_at: new Date().toISOString(),
+      });
+      productRows.push({
+        provider: "thekclaut", provider_service_id: code,
+        platform: row.platform, category: row.category ?? null,
+        display_name: row.display_name, refill_status: row.refill_status,
+        avg_time: row.avg_time, is_active: true, sort_order: 0,
+      });
+    }
+
+    // Upsert provider_services in chunks
+    for (let i = 0; i < psRows.length; i += 200) {
+      const { error } = await supabaseAdmin.from("provider_services")
+        .upsert(psRows.slice(i, i + 200), { onConflict: "provider,service_id" });
+      if (error) throw new Error(`provider_services: ${error.message}`);
+    }
+    // Insert products in chunks
+    for (let i = 0; i < productRows.length; i += 200) {
+      const { error } = await supabaseAdmin.from("products").insert(productRows.slice(i, i + 200));
+      if (error) throw new Error(`products: ${error.message}`);
+    }
+
+    await supabaseAdmin.from("admin_audit_log").insert({
+      admin_id: context.userId, action: "import_live_catalog", entity_type: "products", entity_id: null,
+      details: { total_seed: seed.length, imported: productRows.length, missing: missing.length },
+    });
+
+    return {
+      totalSeed: seed.length,
+      imported: productRows.length,
+      liveCount: live.length,
+      missing,
+    };
+  });
+
+/** Admin: preview the exact provider payload for a product without submitting. */
+export const previewProviderPayload = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: { productId: string; link?: string; quantity?: number }) => d)
+  .handler(async ({ data, context }) => {
+    await assertAdmin(context);
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: p, error } = await supabaseAdmin.from("products").select("*").eq("id", data.productId).single();
+    if (error || !p) throw new Error("Product not found");
+    return {
+      product: { id: p.id, display_name: p.display_name, platform: p.platform, category: p.category },
+      endpoint: process.env.SMM_PROVIDER_URL || "https://thekclaut.com/api/v2",
+      method: "POST",
+      contentType: "application/x-www-form-urlencoded",
+      payload: {
+        key: "<THEKCLAUT_API_KEY>",
+        action: "add",
+        service: p.provider_service_id,
+        link: (data.link ?? "https://example.com/target").trim(),
+        quantity: data.quantity ?? 100,
+      },
+    };
   });
 
 /** Admin: delete a product. */

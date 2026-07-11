@@ -250,6 +250,7 @@ export type Database = {
       }
       products: {
         Row: {
+          avg_time: string | null
           category: string | null
           created_at: string
           description: string | null
@@ -258,12 +259,15 @@ export type Database = {
           id: string
           is_active: boolean
           platform: string
+          price_override_per_1k: number | null
           provider: string
           provider_service_id: string
+          refill_status: string | null
           sort_order: number
           updated_at: string
         }
         Insert: {
+          avg_time?: string | null
           category?: string | null
           created_at?: string
           description?: string | null
@@ -272,12 +276,15 @@ export type Database = {
           id?: string
           is_active?: boolean
           platform: string
+          price_override_per_1k?: number | null
           provider?: string
           provider_service_id: string
+          refill_status?: string | null
           sort_order?: number
           updated_at?: string
         }
         Update: {
+          avg_time?: string | null
           category?: string | null
           created_at?: string
           description?: string | null
@@ -286,8 +293,10 @@ export type Database = {
           id?: string
           is_active?: boolean
           platform?: string
+          price_override_per_1k?: number | null
           provider?: string
           provider_service_id?: string
+          refill_status?: string | null
           sort_order?: number
           updated_at?: string
         }
