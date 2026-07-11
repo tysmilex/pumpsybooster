@@ -256,7 +256,7 @@ export const importLiveCatalog = createServerFn({ method: "POST" })
       const min = Math.max(1, Number(up.min ?? 1));
       const max = Math.max(min, Number(up.max ?? 100000));
       psRows.push({
-        provider: "thekclaut", service_id: code, name, category: row.category ?? String(up.category ?? "") || null,
+        provider: "thekclaut", service_id: code, name, category: row.category ?? (String(up.category ?? "") || null),
         platform: row.platform, service_type: up.type ? String(up.type) : null,
         cost_per_1k: cost, min_order: min, max_order: max,
         refill: Boolean(up.refill), cancellable: Boolean(up.cancel),
