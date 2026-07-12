@@ -1,15 +1,11 @@
-import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
-import {
-  Loader2, Sparkles, Wallet, Building2, Bitcoin, CreditCard,
-  ListOrdered, ArrowRight, Clipboard,
-} from "lucide-react";
+import { Loader2, Sparkles, Clipboard, Search } from "lucide-react";
 import { useServerFn } from "@tanstack/react-start";
 import { listProducts, placeProductOrder } from "@/lib/catalog/catalog.functions";
-import { deriveUsername } from "@/lib/username";
 
 export const Route = createFileRoute("/_authenticated/services")({
   head: () => ({ meta: [{ title: "New Order — Engageflow" }] }),
@@ -37,13 +33,15 @@ const PLATFORM_ICONS: Record<string, string> = {
   Instagram: "📸", TikTok: "🎵", YouTube: "▶️",
   "Twitter-X": "𝕏", Twitter: "𝕏", Facebook: "📘", LinkedIn: "in",
   Telegram: "✈️", Spotify: "🎧", Snapchat: "👻", WhatsApp: "💬",
-  Audiomack: "🎵", "Website Traffic": "🌍",
+  Audiomack: "🎶", "Website Traffic": "🌍",
 };
 
 const QUICK_QTYS = [100, 500, 1000, 5000, 10000];
+const SUB_TABS = ["New Order", "Mass Order", "Favorites", "Recent"] as const;
 
 function NewOrderPage() {
   const { user } = Route.useRouteContext();
+  const navigate = useNavigate();
   const listFn = useServerFn(listProducts);
 
   const { data: productsData, isLoading } = useQuery({
@@ -60,15 +58,9 @@ function NewOrderPage() {
     },
   });
 
-  const { data: orderCount } = useQuery({
-    queryKey: ["orderCount", user.id],
-    queryFn: async () => {
-      const { count } = await supabase.from("orders").select("id", { count: "exact", head: true }).eq("user_id", user.id);
-      return count ?? 0;
-    },
-  });
-
+  const [subTab, setSubTab] = useState<(typeof SUB_TABS)[number]>("New Order");
   const [platformFilter, setPlatformFilter] = useState("All");
+  const [search, setSearch] = useState("");
   const [categoryKey, setCategoryKey] = useState("");
   const [productId, setProductId] = useState("");
 
@@ -77,10 +69,19 @@ function NewOrderPage() {
     [products],
   );
 
+  const searched = useMemo(() => {
+    const s = search.trim().toLowerCase();
+    if (!s) return products;
+    return products.filter((p) =>
+      [p.display_name, p.platform, p.category].filter(Boolean)
+        .some((v) => String(v).toLowerCase().includes(s))
+    );
+  }, [products, search]);
+
   const categoryPairs = useMemo(() => {
     const seen = new Set<string>();
     const out: { key: string; label: string }[] = [];
-    for (const p of products) {
+    for (const p of searched) {
       if (platformFilter !== "All" && p.platform !== platformFilter) continue;
       const cat = p.category?.trim() || "Other";
       const key = `${p.platform}||${cat}`;
@@ -89,7 +90,7 @@ function NewOrderPage() {
       out.push({ key, label: `${p.platform}: ${cat}` });
     }
     return out.sort((a, b) => a.label.localeCompare(b.label));
-  }, [products, platformFilter]);
+  }, [searched, platformFilter]);
 
   useEffect(() => {
     if (categoryKey && !categoryPairs.some((c) => c.key === categoryKey)) {
@@ -100,8 +101,8 @@ function NewOrderPage() {
   const productsInCategory = useMemo(() => {
     if (!categoryKey) return [];
     const [plat, cat] = categoryKey.split("||");
-    return products.filter((p) => p.platform === plat && (p.category?.trim() || "Other") === cat);
-  }, [products, categoryKey]);
+    return searched.filter((p) => p.platform === plat && (p.category?.trim() || "Other") === cat);
+  }, [searched, categoryKey]);
 
   useEffect(() => {
     if (productId && !productsInCategory.some((p) => p.id === productId)) setProductId("");
@@ -109,70 +110,65 @@ function NewOrderPage() {
 
   const selected = products.find((p) => p.id === productId) ?? null;
 
+  function handleSubTab(tab: (typeof SUB_TABS)[number]) {
+    setSubTab(tab);
+    if (tab === "Mass Order") navigate({ to: "/mass-order" });
+    if (tab === "Recent") navigate({ to: "/orders" });
+  }
+
   return (
     <div className="space-y-6 animate-float-up">
       <div>
-        <h1 className="text-2xl sm:text-3xl font-black">Welcome, @{deriveUsername(user.email, user.id)} 👋</h1>
-        <p className="text-muted-foreground mt-1">Pick a category, choose your service, paste your link, and place your order.</p>
+        <h1 className="text-2xl sm:text-3xl font-black">New Order</h1>
+        <p className="text-muted-foreground mt-1">Pick a platform, category, and service — then paste your link and submit.</p>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-        <div className="rounded-3xl bg-gradient-to-br from-[#ff6b35] to-[#ff5722] text-white p-6 shadow-lg shadow-[#ff6b35]/30">
-          <div className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-wider opacity-90">
-            <Wallet className="h-3.5 w-3.5" /> Your wallet
-          </div>
-          <div className="mt-2 text-3xl font-black">₦{(wallet?.balance ?? 0).toLocaleString(undefined, { minimumFractionDigits: 2 })}</div>
-          <p className="mt-1 text-xs opacity-90">@{deriveUsername(user.email, user.id)} · {user.email}</p>
-          <div className="mt-4 flex gap-2">
-            <Link to="/wallet" className="inline-flex items-center gap-1 text-xs font-bold bg-white text-[#ff5722] px-3 py-2 rounded-full hover:bg-white/90 transition">+ Fund wallet</Link>
-            <Link to="/orders" className="inline-flex items-center gap-1 text-xs font-bold bg-white/20 hover:bg-white/30 px-3 py-2 rounded-full transition">
-              <ListOrdered className="h-3 w-3" /> Orders ({orderCount ?? 0})
-            </Link>
-          </div>
-        </div>
-
-        <div className="lg:col-span-2 rounded-3xl bg-card border border-border p-6">
-          <div className="text-xs font-bold uppercase tracking-wider text-[#ff6b35]">How to fund your account</div>
-          <div className="mt-1 font-black">4 ways to top up — instant or manual</div>
-          <div className="mt-4 grid grid-cols-2 sm:grid-cols-4 gap-3">
-            <FundOption icon={CreditCard} label="Paystack" sub="Card / Bank" />
-            <FundOption icon={CreditCard} label="Flutterwave" sub="Card / USSD" />
-            <FundOption icon={Building2} label="Bank Transfer" sub="Naira NGN" />
-            <FundOption icon={Bitcoin} label="USDT Crypto" sub="TRC20 / BEP20" />
-          </div>
-          <Link to="/wallet" className="mt-4 inline-flex items-center gap-1 text-sm font-bold text-[#ff6b35]">
-            Go to wallet to fund <ArrowRight className="h-4 w-4" />
-          </Link>
-        </div>
-      </div>
-
-      <div className="rounded-3xl bg-card border border-border p-6 sm:p-8 space-y-6">
-        <div>
-          <h2 className="text-xl font-black">New Order</h2>
-          <p className="text-sm text-muted-foreground">Choose a platform, then a category and a service.</p>
-        </div>
-
+      <div className="rounded-3xl bg-card border border-border p-5 sm:p-6 space-y-5">
         {isLoading ? (
           <div className="text-center py-8 text-muted-foreground"><Loader2 className="inline h-5 w-5 animate-spin" /> Loading services…</div>
         ) : products.length === 0 ? (
-          <div className="text-center py-8 text-muted-foreground">No services available yet. Please check back soon.</div>
+          <div className="text-center py-8 text-muted-foreground">No services available yet.</div>
         ) : (
           <>
+            {/* 1. Platform quick filters */}
             <div className="flex gap-2 overflow-x-auto scrollbar-hide pb-1">
               {platforms.map((p) => {
                 const active = platformFilter === p;
                 return (
                   <button key={p} onClick={() => setPlatformFilter(p)}
-                    className={`shrink-0 h-11 min-w-11 px-4 rounded-full text-sm font-semibold border transition flex items-center gap-2 ${
+                    className={`shrink-0 h-11 px-4 rounded-full text-sm font-semibold border transition flex items-center gap-2 ${
                       active ? "bg-[#ff6b35] text-white border-[#ff6b35]" : "bg-background border-border hover:border-[#ff6b35]"
                     }`}>
                     <span>{p === "All" ? "🌐" : PLATFORM_ICONS[p] ?? "•"}</span>
-                    <span className="hidden sm:inline">{p}</span>
+                    <span>{p}</span>
                   </button>
                 );
               })}
             </div>
 
+            {/* 2. Sub-tabs */}
+            <div className="flex gap-1 border-b border-border">
+              {SUB_TABS.map((tab) => {
+                const active = subTab === tab;
+                return (
+                  <button key={tab} onClick={() => handleSubTab(tab)}
+                    className={`px-4 py-2.5 text-sm font-semibold border-b-2 -mb-px transition ${
+                      active ? "border-[#ff6b35] text-[#ff6b35]" : "border-transparent text-muted-foreground hover:text-foreground"
+                    }`}>
+                    {tab}
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* 3. Search */}
+            <div className="relative">
+              <Search className="h-4 w-4 absolute left-4 top-1/2 -translate-y-1/2 text-muted-foreground" />
+              <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search Services"
+                className="w-full pl-11 pr-4 py-3 rounded-xl border border-input bg-background focus:outline-none focus:ring-2 focus:ring-[#ff6b35]" />
+            </div>
+
+            {/* 4. Category */}
             <div>
               <label className="text-sm font-bold mb-1.5 block">Category</label>
               <select value={categoryKey} onChange={(e) => setCategoryKey(e.target.value)}
@@ -182,6 +178,7 @@ function NewOrderPage() {
               </select>
             </div>
 
+            {/* 5. Service */}
             {categoryKey && (
               <div className="space-y-4">
                 <div>
@@ -191,16 +188,18 @@ function NewOrderPage() {
                     <option value="">Select a service…</option>
                     {productsInCategory.map((p) => (
                       <option key={p.id} value={p.id}>
-                        {p.display_name} — NGN {((p.selling_per_1k ?? 0)).toLocaleString(undefined, { minimumFractionDigits: 2 })} per 1000
+                        {p.provider_service_id} — {p.display_name} — ₦{Number(p.selling_per_1k ?? 0).toLocaleString(undefined, { minimumFractionDigits: 2 })}/1000
                       </option>
                     ))}
                   </select>
                 </div>
 
+                {/* 6. Description / info box */}
                 {selected && <ProductDescription product={selected} />}
               </div>
             )}
 
+            {/* 7. Order form */}
             {selected && selected.mapping_ok && (
               <OrderForm product={selected} balance={wallet?.balance ?? 0} />
             )}

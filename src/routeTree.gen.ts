@@ -24,10 +24,20 @@ import { Route as ControlPanelCatalogRouteImport } from './routes/control-panel.
 import { Route as ControlPanelAuditRouteImport } from './routes/control-panel.audit'
 import { Route as ControlPanelAlertsRouteImport } from './routes/control-panel.alerts'
 import { Route as AuthenticatedWalletRouteImport } from './routes/_authenticated/wallet'
+import { Route as AuthenticatedUpdatesRouteImport } from './routes/_authenticated/updates'
+import { Route as AuthenticatedTicketsRouteImport } from './routes/_authenticated/tickets'
+import { Route as AuthenticatedTermsRouteImport } from './routes/_authenticated/terms'
+import { Route as AuthenticatedServicesCatalogRouteImport } from './routes/_authenticated/services-catalog'
 import { Route as AuthenticatedServicesRouteImport } from './routes/_authenticated/services'
+import { Route as AuthenticatedRequestServiceRouteImport } from './routes/_authenticated/request-service'
 import { Route as AuthenticatedOrdersRouteImport } from './routes/_authenticated/orders'
+import { Route as AuthenticatedMassOrderRouteImport } from './routes/_authenticated/mass-order'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
+import { Route as AuthenticatedChildPanelRouteImport } from './routes/_authenticated/child-panel'
+import { Route as AuthenticatedApiRouteImport } from './routes/_authenticated/api'
+import { Route as AuthenticatedAffiliatesRouteImport } from './routes/_authenticated/affiliates'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
+import { Route as AuthenticatedAccountRouteImport } from './routes/_authenticated/account'
 import { Route as Char91DotwellKnownChar93OauthProtectedResourceRouteImport } from './routes/[.well-known]/oauth-protected-resource'
 import { Route as Char91DotmcpChar93ListToolsRouteImport } from './routes/[.mcp]/list-tools'
 import { Route as Char91DotmcpChar93InvokeToolToolRouteImport } from './routes/[.mcp]/invoke-tool/$tool'
@@ -110,14 +120,46 @@ const AuthenticatedWalletRoute = AuthenticatedWalletRouteImport.update({
   path: '/wallet',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedUpdatesRoute = AuthenticatedUpdatesRouteImport.update({
+  id: '/updates',
+  path: '/updates',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedTicketsRoute = AuthenticatedTicketsRouteImport.update({
+  id: '/tickets',
+  path: '/tickets',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedTermsRoute = AuthenticatedTermsRouteImport.update({
+  id: '/terms',
+  path: '/terms',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedServicesCatalogRoute =
+  AuthenticatedServicesCatalogRouteImport.update({
+    id: '/services-catalog',
+    path: '/services-catalog',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedServicesRoute = AuthenticatedServicesRouteImport.update({
   id: '/services',
   path: '/services',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedRequestServiceRoute =
+  AuthenticatedRequestServiceRouteImport.update({
+    id: '/request-service',
+    path: '/request-service',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedOrdersRoute = AuthenticatedOrdersRouteImport.update({
   id: '/orders',
   path: '/orders',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedMassOrderRoute = AuthenticatedMassOrderRouteImport.update({
+  id: '/mass-order',
+  path: '/mass-order',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthenticatedDashboardRoute = AuthenticatedDashboardRouteImport.update({
@@ -125,9 +167,29 @@ const AuthenticatedDashboardRoute = AuthenticatedDashboardRouteImport.update({
   path: '/dashboard',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedChildPanelRoute = AuthenticatedChildPanelRouteImport.update({
+  id: '/child-panel',
+  path: '/child-panel',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedApiRoute = AuthenticatedApiRouteImport.update({
+  id: '/api',
+  path: '/api',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedAffiliatesRoute = AuthenticatedAffiliatesRouteImport.update({
+  id: '/affiliates',
+  path: '/affiliates',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedAdminRoute = AuthenticatedAdminRouteImport.update({
   id: '/admin',
   path: '/admin',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedAccountRoute = AuthenticatedAccountRouteImport.update({
+  id: '/account',
+  path: '/account',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const Char91DotwellKnownChar93OauthProtectedResourceRoute =
@@ -179,10 +241,20 @@ export interface FileRoutesByFullPath {
   '/mcp': typeof McpRoute
   '/.mcp/list-tools': typeof Char91DotmcpChar93ListToolsRoute
   '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
+  '/account': typeof AuthenticatedAccountRoute
   '/admin': typeof AuthenticatedAdminRoute
+  '/affiliates': typeof AuthenticatedAffiliatesRoute
+  '/api': typeof AuthenticatedApiRoute
+  '/child-panel': typeof AuthenticatedChildPanelRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
+  '/mass-order': typeof AuthenticatedMassOrderRoute
   '/orders': typeof AuthenticatedOrdersRoute
+  '/request-service': typeof AuthenticatedRequestServiceRoute
   '/services': typeof AuthenticatedServicesRoute
+  '/services-catalog': typeof AuthenticatedServicesCatalogRoute
+  '/terms': typeof AuthenticatedTermsRoute
+  '/tickets': typeof AuthenticatedTicketsRoute
+  '/updates': typeof AuthenticatedUpdatesRoute
   '/wallet': typeof AuthenticatedWalletRoute
   '/control-panel/alerts': typeof ControlPanelAlertsRoute
   '/control-panel/audit': typeof ControlPanelAuditRoute
@@ -205,10 +277,20 @@ export interface FileRoutesByTo {
   '/mcp': typeof McpRoute
   '/.mcp/list-tools': typeof Char91DotmcpChar93ListToolsRoute
   '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
+  '/account': typeof AuthenticatedAccountRoute
   '/admin': typeof AuthenticatedAdminRoute
+  '/affiliates': typeof AuthenticatedAffiliatesRoute
+  '/api': typeof AuthenticatedApiRoute
+  '/child-panel': typeof AuthenticatedChildPanelRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
+  '/mass-order': typeof AuthenticatedMassOrderRoute
   '/orders': typeof AuthenticatedOrdersRoute
+  '/request-service': typeof AuthenticatedRequestServiceRoute
   '/services': typeof AuthenticatedServicesRoute
+  '/services-catalog': typeof AuthenticatedServicesCatalogRoute
+  '/terms': typeof AuthenticatedTermsRoute
+  '/tickets': typeof AuthenticatedTicketsRoute
+  '/updates': typeof AuthenticatedUpdatesRoute
   '/wallet': typeof AuthenticatedWalletRoute
   '/control-panel/alerts': typeof ControlPanelAlertsRoute
   '/control-panel/audit': typeof ControlPanelAuditRoute
@@ -234,10 +316,20 @@ export interface FileRoutesById {
   '/mcp': typeof McpRoute
   '/.mcp/list-tools': typeof Char91DotmcpChar93ListToolsRoute
   '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
+  '/_authenticated/account': typeof AuthenticatedAccountRoute
   '/_authenticated/admin': typeof AuthenticatedAdminRoute
+  '/_authenticated/affiliates': typeof AuthenticatedAffiliatesRoute
+  '/_authenticated/api': typeof AuthenticatedApiRoute
+  '/_authenticated/child-panel': typeof AuthenticatedChildPanelRoute
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
+  '/_authenticated/mass-order': typeof AuthenticatedMassOrderRoute
   '/_authenticated/orders': typeof AuthenticatedOrdersRoute
+  '/_authenticated/request-service': typeof AuthenticatedRequestServiceRoute
   '/_authenticated/services': typeof AuthenticatedServicesRoute
+  '/_authenticated/services-catalog': typeof AuthenticatedServicesCatalogRoute
+  '/_authenticated/terms': typeof AuthenticatedTermsRoute
+  '/_authenticated/tickets': typeof AuthenticatedTicketsRoute
+  '/_authenticated/updates': typeof AuthenticatedUpdatesRoute
   '/_authenticated/wallet': typeof AuthenticatedWalletRoute
   '/control-panel/alerts': typeof ControlPanelAlertsRoute
   '/control-panel/audit': typeof ControlPanelAuditRoute
@@ -263,10 +355,20 @@ export interface FileRouteTypes {
     | '/mcp'
     | '/.mcp/list-tools'
     | '/.well-known/oauth-protected-resource'
+    | '/account'
     | '/admin'
+    | '/affiliates'
+    | '/api'
+    | '/child-panel'
     | '/dashboard'
+    | '/mass-order'
     | '/orders'
+    | '/request-service'
     | '/services'
+    | '/services-catalog'
+    | '/terms'
+    | '/tickets'
+    | '/updates'
     | '/wallet'
     | '/control-panel/alerts'
     | '/control-panel/audit'
@@ -289,10 +391,20 @@ export interface FileRouteTypes {
     | '/mcp'
     | '/.mcp/list-tools'
     | '/.well-known/oauth-protected-resource'
+    | '/account'
     | '/admin'
+    | '/affiliates'
+    | '/api'
+    | '/child-panel'
     | '/dashboard'
+    | '/mass-order'
     | '/orders'
+    | '/request-service'
     | '/services'
+    | '/services-catalog'
+    | '/terms'
+    | '/tickets'
+    | '/updates'
     | '/wallet'
     | '/control-panel/alerts'
     | '/control-panel/audit'
@@ -317,10 +429,20 @@ export interface FileRouteTypes {
     | '/mcp'
     | '/.mcp/list-tools'
     | '/.well-known/oauth-protected-resource'
+    | '/_authenticated/account'
     | '/_authenticated/admin'
+    | '/_authenticated/affiliates'
+    | '/_authenticated/api'
+    | '/_authenticated/child-panel'
     | '/_authenticated/dashboard'
+    | '/_authenticated/mass-order'
     | '/_authenticated/orders'
+    | '/_authenticated/request-service'
     | '/_authenticated/services'
+    | '/_authenticated/services-catalog'
+    | '/_authenticated/terms'
+    | '/_authenticated/tickets'
+    | '/_authenticated/updates'
     | '/_authenticated/wallet'
     | '/control-panel/alerts'
     | '/control-panel/audit'
@@ -460,11 +582,46 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedWalletRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/updates': {
+      id: '/_authenticated/updates'
+      path: '/updates'
+      fullPath: '/updates'
+      preLoaderRoute: typeof AuthenticatedUpdatesRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/tickets': {
+      id: '/_authenticated/tickets'
+      path: '/tickets'
+      fullPath: '/tickets'
+      preLoaderRoute: typeof AuthenticatedTicketsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/terms': {
+      id: '/_authenticated/terms'
+      path: '/terms'
+      fullPath: '/terms'
+      preLoaderRoute: typeof AuthenticatedTermsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/services-catalog': {
+      id: '/_authenticated/services-catalog'
+      path: '/services-catalog'
+      fullPath: '/services-catalog'
+      preLoaderRoute: typeof AuthenticatedServicesCatalogRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/services': {
       id: '/_authenticated/services'
       path: '/services'
       fullPath: '/services'
       preLoaderRoute: typeof AuthenticatedServicesRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/request-service': {
+      id: '/_authenticated/request-service'
+      path: '/request-service'
+      fullPath: '/request-service'
+      preLoaderRoute: typeof AuthenticatedRequestServiceRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/orders': {
@@ -474,6 +631,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedOrdersRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/mass-order': {
+      id: '/_authenticated/mass-order'
+      path: '/mass-order'
+      fullPath: '/mass-order'
+      preLoaderRoute: typeof AuthenticatedMassOrderRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/dashboard': {
       id: '/_authenticated/dashboard'
       path: '/dashboard'
@@ -481,11 +645,39 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedDashboardRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/child-panel': {
+      id: '/_authenticated/child-panel'
+      path: '/child-panel'
+      fullPath: '/child-panel'
+      preLoaderRoute: typeof AuthenticatedChildPanelRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/api': {
+      id: '/_authenticated/api'
+      path: '/api'
+      fullPath: '/api'
+      preLoaderRoute: typeof AuthenticatedApiRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/affiliates': {
+      id: '/_authenticated/affiliates'
+      path: '/affiliates'
+      fullPath: '/affiliates'
+      preLoaderRoute: typeof AuthenticatedAffiliatesRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/admin': {
       id: '/_authenticated/admin'
       path: '/admin'
       fullPath: '/admin'
       preLoaderRoute: typeof AuthenticatedAdminRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/account': {
+      id: '/_authenticated/account'
+      path: '/account'
+      fullPath: '/account'
+      preLoaderRoute: typeof AuthenticatedAccountRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/.well-known/oauth-protected-resource': {
@@ -541,18 +733,38 @@ declare module '@tanstack/react-router' {
 }
 
 interface AuthenticatedRouteRouteChildren {
+  AuthenticatedAccountRoute: typeof AuthenticatedAccountRoute
   AuthenticatedAdminRoute: typeof AuthenticatedAdminRoute
+  AuthenticatedAffiliatesRoute: typeof AuthenticatedAffiliatesRoute
+  AuthenticatedApiRoute: typeof AuthenticatedApiRoute
+  AuthenticatedChildPanelRoute: typeof AuthenticatedChildPanelRoute
   AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRoute
+  AuthenticatedMassOrderRoute: typeof AuthenticatedMassOrderRoute
   AuthenticatedOrdersRoute: typeof AuthenticatedOrdersRoute
+  AuthenticatedRequestServiceRoute: typeof AuthenticatedRequestServiceRoute
   AuthenticatedServicesRoute: typeof AuthenticatedServicesRoute
+  AuthenticatedServicesCatalogRoute: typeof AuthenticatedServicesCatalogRoute
+  AuthenticatedTermsRoute: typeof AuthenticatedTermsRoute
+  AuthenticatedTicketsRoute: typeof AuthenticatedTicketsRoute
+  AuthenticatedUpdatesRoute: typeof AuthenticatedUpdatesRoute
   AuthenticatedWalletRoute: typeof AuthenticatedWalletRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
+  AuthenticatedAccountRoute: AuthenticatedAccountRoute,
   AuthenticatedAdminRoute: AuthenticatedAdminRoute,
+  AuthenticatedAffiliatesRoute: AuthenticatedAffiliatesRoute,
+  AuthenticatedApiRoute: AuthenticatedApiRoute,
+  AuthenticatedChildPanelRoute: AuthenticatedChildPanelRoute,
   AuthenticatedDashboardRoute: AuthenticatedDashboardRoute,
+  AuthenticatedMassOrderRoute: AuthenticatedMassOrderRoute,
   AuthenticatedOrdersRoute: AuthenticatedOrdersRoute,
+  AuthenticatedRequestServiceRoute: AuthenticatedRequestServiceRoute,
   AuthenticatedServicesRoute: AuthenticatedServicesRoute,
+  AuthenticatedServicesCatalogRoute: AuthenticatedServicesCatalogRoute,
+  AuthenticatedTermsRoute: AuthenticatedTermsRoute,
+  AuthenticatedTicketsRoute: AuthenticatedTicketsRoute,
+  AuthenticatedUpdatesRoute: AuthenticatedUpdatesRoute,
   AuthenticatedWalletRoute: AuthenticatedWalletRoute,
 }
 
