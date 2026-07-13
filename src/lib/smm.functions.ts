@@ -59,7 +59,7 @@ export const submitOrderToProvider = createServerFn({ method: "POST" })
 
     const { callProvider: callAny } = await import("@/lib/providers/provider.server");
     async function submit(providerCode: string, serviceId: string) {
-      const r = await callAny(providerCode, { action: "add", service: serviceId, link: order.link, quantity: order.quantity });
+      const r = await callAny(providerCode, { action: "add", service: serviceId, link: order!.link, quantity: order!.quantity });
       const oid = String(r.order ?? r.orderId ?? "");
       if (!oid) throw new Error("Provider did not return an order id");
       return oid;
