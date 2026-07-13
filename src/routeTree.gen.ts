@@ -17,6 +17,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as ControlPanelIndexRouteImport } from './routes/control-panel.index'
 import { Route as ControlPanelSettingsRouteImport } from './routes/control-panel.settings'
 import { Route as ControlPanelServicesRouteImport } from './routes/control-panel.services'
+import { Route as ControlPanelProvidersRouteImport } from './routes/control-panel.providers'
 import { Route as ControlPanelOrdersRouteImport } from './routes/control-panel.orders'
 import { Route as ControlPanelFinancialsRouteImport } from './routes/control-panel.financials'
 import { Route as ControlPanelCustomersRouteImport } from './routes/control-panel.customers'
@@ -43,6 +44,7 @@ import { Route as Char91DotmcpChar93ListToolsRouteImport } from './routes/[.mcp]
 import { Route as Char91DotmcpChar93InvokeToolToolRouteImport } from './routes/[.mcp]/invoke-tool/$tool'
 import { Route as ApiPublicHooksSyncServicesRouteImport } from './routes/api/public/hooks/sync-services'
 import { Route as ApiPublicHooksSyncProviderCatalogRouteImport } from './routes/api/public/hooks/sync-provider-catalog'
+import { Route as ApiPublicHooksSyncProviderBalancesRouteImport } from './routes/api/public/hooks/sync-provider-balances'
 import { Route as ApiPublicHooksSyncOrdersRouteImport } from './routes/api/public/hooks/sync-orders'
 import { Route as ApiPublicHooksPaystackRouteImport } from './routes/api/public/hooks/paystack'
 
@@ -83,6 +85,11 @@ const ControlPanelSettingsRoute = ControlPanelSettingsRouteImport.update({
 const ControlPanelServicesRoute = ControlPanelServicesRouteImport.update({
   id: '/services',
   path: '/services',
+  getParentRoute: () => ControlPanelRoute,
+} as any)
+const ControlPanelProvidersRoute = ControlPanelProvidersRouteImport.update({
+  id: '/providers',
+  path: '/providers',
   getParentRoute: () => ControlPanelRoute,
 } as any)
 const ControlPanelOrdersRoute = ControlPanelOrdersRouteImport.update({
@@ -222,6 +229,12 @@ const ApiPublicHooksSyncProviderCatalogRoute =
     path: '/api/public/hooks/sync-provider-catalog',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiPublicHooksSyncProviderBalancesRoute =
+  ApiPublicHooksSyncProviderBalancesRouteImport.update({
+    id: '/api/public/hooks/sync-provider-balances',
+    path: '/api/public/hooks/sync-provider-balances',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiPublicHooksSyncOrdersRoute =
   ApiPublicHooksSyncOrdersRouteImport.update({
     id: '/api/public/hooks/sync-orders',
@@ -262,12 +275,14 @@ export interface FileRoutesByFullPath {
   '/control-panel/customers': typeof ControlPanelCustomersRoute
   '/control-panel/financials': typeof ControlPanelFinancialsRoute
   '/control-panel/orders': typeof ControlPanelOrdersRoute
+  '/control-panel/providers': typeof ControlPanelProvidersRoute
   '/control-panel/services': typeof ControlPanelServicesRoute
   '/control-panel/settings': typeof ControlPanelSettingsRoute
   '/control-panel/': typeof ControlPanelIndexRoute
   '/.mcp/invoke-tool/$tool': typeof Char91DotmcpChar93InvokeToolToolRoute
   '/api/public/hooks/paystack': typeof ApiPublicHooksPaystackRoute
   '/api/public/hooks/sync-orders': typeof ApiPublicHooksSyncOrdersRoute
+  '/api/public/hooks/sync-provider-balances': typeof ApiPublicHooksSyncProviderBalancesRoute
   '/api/public/hooks/sync-provider-catalog': typeof ApiPublicHooksSyncProviderCatalogRoute
   '/api/public/hooks/sync-services': typeof ApiPublicHooksSyncServicesRoute
 }
@@ -298,12 +313,14 @@ export interface FileRoutesByTo {
   '/control-panel/customers': typeof ControlPanelCustomersRoute
   '/control-panel/financials': typeof ControlPanelFinancialsRoute
   '/control-panel/orders': typeof ControlPanelOrdersRoute
+  '/control-panel/providers': typeof ControlPanelProvidersRoute
   '/control-panel/services': typeof ControlPanelServicesRoute
   '/control-panel/settings': typeof ControlPanelSettingsRoute
   '/control-panel': typeof ControlPanelIndexRoute
   '/.mcp/invoke-tool/$tool': typeof Char91DotmcpChar93InvokeToolToolRoute
   '/api/public/hooks/paystack': typeof ApiPublicHooksPaystackRoute
   '/api/public/hooks/sync-orders': typeof ApiPublicHooksSyncOrdersRoute
+  '/api/public/hooks/sync-provider-balances': typeof ApiPublicHooksSyncProviderBalancesRoute
   '/api/public/hooks/sync-provider-catalog': typeof ApiPublicHooksSyncProviderCatalogRoute
   '/api/public/hooks/sync-services': typeof ApiPublicHooksSyncServicesRoute
 }
@@ -337,12 +354,14 @@ export interface FileRoutesById {
   '/control-panel/customers': typeof ControlPanelCustomersRoute
   '/control-panel/financials': typeof ControlPanelFinancialsRoute
   '/control-panel/orders': typeof ControlPanelOrdersRoute
+  '/control-panel/providers': typeof ControlPanelProvidersRoute
   '/control-panel/services': typeof ControlPanelServicesRoute
   '/control-panel/settings': typeof ControlPanelSettingsRoute
   '/control-panel/': typeof ControlPanelIndexRoute
   '/.mcp/invoke-tool/$tool': typeof Char91DotmcpChar93InvokeToolToolRoute
   '/api/public/hooks/paystack': typeof ApiPublicHooksPaystackRoute
   '/api/public/hooks/sync-orders': typeof ApiPublicHooksSyncOrdersRoute
+  '/api/public/hooks/sync-provider-balances': typeof ApiPublicHooksSyncProviderBalancesRoute
   '/api/public/hooks/sync-provider-catalog': typeof ApiPublicHooksSyncProviderCatalogRoute
   '/api/public/hooks/sync-services': typeof ApiPublicHooksSyncServicesRoute
 }
@@ -376,12 +395,14 @@ export interface FileRouteTypes {
     | '/control-panel/customers'
     | '/control-panel/financials'
     | '/control-panel/orders'
+    | '/control-panel/providers'
     | '/control-panel/services'
     | '/control-panel/settings'
     | '/control-panel/'
     | '/.mcp/invoke-tool/$tool'
     | '/api/public/hooks/paystack'
     | '/api/public/hooks/sync-orders'
+    | '/api/public/hooks/sync-provider-balances'
     | '/api/public/hooks/sync-provider-catalog'
     | '/api/public/hooks/sync-services'
   fileRoutesByTo: FileRoutesByTo
@@ -412,12 +433,14 @@ export interface FileRouteTypes {
     | '/control-panel/customers'
     | '/control-panel/financials'
     | '/control-panel/orders'
+    | '/control-panel/providers'
     | '/control-panel/services'
     | '/control-panel/settings'
     | '/control-panel'
     | '/.mcp/invoke-tool/$tool'
     | '/api/public/hooks/paystack'
     | '/api/public/hooks/sync-orders'
+    | '/api/public/hooks/sync-provider-balances'
     | '/api/public/hooks/sync-provider-catalog'
     | '/api/public/hooks/sync-services'
   id:
@@ -450,12 +473,14 @@ export interface FileRouteTypes {
     | '/control-panel/customers'
     | '/control-panel/financials'
     | '/control-panel/orders'
+    | '/control-panel/providers'
     | '/control-panel/services'
     | '/control-panel/settings'
     | '/control-panel/'
     | '/.mcp/invoke-tool/$tool'
     | '/api/public/hooks/paystack'
     | '/api/public/hooks/sync-orders'
+    | '/api/public/hooks/sync-provider-balances'
     | '/api/public/hooks/sync-provider-catalog'
     | '/api/public/hooks/sync-services'
   fileRoutesById: FileRoutesById
@@ -471,6 +496,7 @@ export interface RootRouteChildren {
   Char91DotmcpChar93InvokeToolToolRoute: typeof Char91DotmcpChar93InvokeToolToolRoute
   ApiPublicHooksPaystackRoute: typeof ApiPublicHooksPaystackRoute
   ApiPublicHooksSyncOrdersRoute: typeof ApiPublicHooksSyncOrdersRoute
+  ApiPublicHooksSyncProviderBalancesRoute: typeof ApiPublicHooksSyncProviderBalancesRoute
   ApiPublicHooksSyncProviderCatalogRoute: typeof ApiPublicHooksSyncProviderCatalogRoute
   ApiPublicHooksSyncServicesRoute: typeof ApiPublicHooksSyncServicesRoute
 }
@@ -531,6 +557,13 @@ declare module '@tanstack/react-router' {
       path: '/services'
       fullPath: '/control-panel/services'
       preLoaderRoute: typeof ControlPanelServicesRouteImport
+      parentRoute: typeof ControlPanelRoute
+    }
+    '/control-panel/providers': {
+      id: '/control-panel/providers'
+      path: '/providers'
+      fullPath: '/control-panel/providers'
+      preLoaderRoute: typeof ControlPanelProvidersRouteImport
       parentRoute: typeof ControlPanelRoute
     }
     '/control-panel/orders': {
@@ -715,6 +748,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicHooksSyncProviderCatalogRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/hooks/sync-provider-balances': {
+      id: '/api/public/hooks/sync-provider-balances'
+      path: '/api/public/hooks/sync-provider-balances'
+      fullPath: '/api/public/hooks/sync-provider-balances'
+      preLoaderRoute: typeof ApiPublicHooksSyncProviderBalancesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/hooks/sync-orders': {
       id: '/api/public/hooks/sync-orders'
       path: '/api/public/hooks/sync-orders'
@@ -778,6 +818,7 @@ interface ControlPanelRouteChildren {
   ControlPanelCustomersRoute: typeof ControlPanelCustomersRoute
   ControlPanelFinancialsRoute: typeof ControlPanelFinancialsRoute
   ControlPanelOrdersRoute: typeof ControlPanelOrdersRoute
+  ControlPanelProvidersRoute: typeof ControlPanelProvidersRoute
   ControlPanelServicesRoute: typeof ControlPanelServicesRoute
   ControlPanelSettingsRoute: typeof ControlPanelSettingsRoute
   ControlPanelIndexRoute: typeof ControlPanelIndexRoute
@@ -790,6 +831,7 @@ const ControlPanelRouteChildren: ControlPanelRouteChildren = {
   ControlPanelCustomersRoute: ControlPanelCustomersRoute,
   ControlPanelFinancialsRoute: ControlPanelFinancialsRoute,
   ControlPanelOrdersRoute: ControlPanelOrdersRoute,
+  ControlPanelProvidersRoute: ControlPanelProvidersRoute,
   ControlPanelServicesRoute: ControlPanelServicesRoute,
   ControlPanelSettingsRoute: ControlPanelSettingsRoute,
   ControlPanelIndexRoute: ControlPanelIndexRoute,
@@ -811,6 +853,8 @@ const rootRouteChildren: RootRouteChildren = {
   Char91DotmcpChar93InvokeToolToolRoute: Char91DotmcpChar93InvokeToolToolRoute,
   ApiPublicHooksPaystackRoute: ApiPublicHooksPaystackRoute,
   ApiPublicHooksSyncOrdersRoute: ApiPublicHooksSyncOrdersRoute,
+  ApiPublicHooksSyncProviderBalancesRoute:
+    ApiPublicHooksSyncProviderBalancesRoute,
   ApiPublicHooksSyncProviderCatalogRoute:
     ApiPublicHooksSyncProviderCatalogRoute,
   ApiPublicHooksSyncServicesRoute: ApiPublicHooksSyncServicesRoute,
