@@ -251,6 +251,8 @@ export type Database = {
       products: {
         Row: {
           avg_time: string | null
+          backup_provider: string | null
+          backup_provider_service_id: string | null
           category: string | null
           created_at: string
           description: string | null
@@ -268,6 +270,8 @@ export type Database = {
         }
         Insert: {
           avg_time?: string | null
+          backup_provider?: string | null
+          backup_provider_service_id?: string | null
           category?: string | null
           created_at?: string
           description?: string | null
@@ -285,6 +289,8 @@ export type Database = {
         }
         Update: {
           avg_time?: string | null
+          backup_provider?: string | null
+          backup_provider_service_id?: string | null
           category?: string | null
           created_at?: string
           description?: string | null
@@ -382,6 +388,57 @@ export type Database = {
           refill?: boolean
           service_id?: string
           service_type?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      providers: {
+        Row: {
+          api_key_env: string
+          api_url: string
+          balance: number | null
+          balance_currency: string | null
+          balance_updated_at: string | null
+          code: string
+          created_at: string
+          id: string
+          is_active: boolean
+          last_error: string | null
+          last_error_at: string | null
+          low_balance_threshold: number | null
+          name: string
+          updated_at: string
+        }
+        Insert: {
+          api_key_env: string
+          api_url: string
+          balance?: number | null
+          balance_currency?: string | null
+          balance_updated_at?: string | null
+          code: string
+          created_at?: string
+          id?: string
+          is_active?: boolean
+          last_error?: string | null
+          last_error_at?: string | null
+          low_balance_threshold?: number | null
+          name: string
+          updated_at?: string
+        }
+        Update: {
+          api_key_env?: string
+          api_url?: string
+          balance?: number | null
+          balance_currency?: string | null
+          balance_updated_at?: string | null
+          code?: string
+          created_at?: string
+          id?: string
+          is_active?: boolean
+          last_error?: string | null
+          last_error_at?: string | null
+          low_balance_threshold?: number | null
+          name?: string
           updated_at?: string
         }
         Relationships: []
