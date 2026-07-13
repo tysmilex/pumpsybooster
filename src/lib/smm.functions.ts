@@ -38,42 +38,79 @@ export const submitOrderToProvider = createServerFn({ method: "POST" })
 
     if (order.provider_order_id) return { ok: true, providerOrderId: order.provider_order_id, already: true };
 
-    const providerServiceId = (order as any).services?.provider_service_id;
-    if (!providerServiceId) {
-      // No mapping yet — leave as pending for manual admin handling
+    // Resolve primary provider + service id. Prefer the snapshot stored on the order,
+    // fall back to the joined services row for legacy orders.
+    const primaryProvider: string = String(order.provider ?? (order as any).services?.provider ?? "thekclaut");
+    const primaryServiceId: string | undefined = (order as any).provider_service_id_snapshot
+      ?? (order as any).services?.provider_service_id;
+    if (!primaryServiceId) {
       await supabaseAdmin.from("orders").update({ provider_status: "unmapped", error_message: "No provider_service_id mapped — admin must process manually." }).eq("id", order.id);
       return { ok: false, manual: true };
     }
 
+    let backupProvider: string | null = null;
+    let backupServiceId: string | null = null;
+    if (order.product_id) {
+      const { data: p } = await supabaseAdmin.from("products")
+        .select("backup_provider, backup_provider_service_id").eq("id", order.product_id).maybeSingle();
+      backupProvider = p?.backup_provider ?? null;
+      backupServiceId = p?.backup_provider_service_id ?? null;
+    }
+
+    const { callProvider: callAny } = await import("@/lib/providers/provider.server");
+    async function submit(providerCode: string, serviceId: string) {
+      const r = await callAny(providerCode, { action: "add", service: serviceId, link: order.link, quantity: order.quantity });
+      const oid = String(r.order ?? r.orderId ?? "");
+      if (!oid) throw new Error("Provider did not return an order id");
+      return oid;
+    }
+
+    let providerOrderId = "";
+    let usedProvider = primaryProvider;
+    let usedServiceId = primaryServiceId;
+    let primaryErr: any = null;
     try {
-      const res = await callProvider({ action: "add", service: providerServiceId, link: order.link, quantity: order.quantity });
-      const providerOrderId = String(res.order ?? res.orderId ?? "");
-      if (!providerOrderId) throw new Error("Provider did not return an order id");
+      providerOrderId = await submit(primaryProvider, primaryServiceId);
+    } catch (e) { primaryErr = e; }
+
+    if (!providerOrderId && backupProvider && backupServiceId) {
+      try {
+        providerOrderId = await submit(backupProvider, backupServiceId);
+        usedProvider = backupProvider;
+        usedServiceId = backupServiceId;
+      } catch (e2: any) {
+        primaryErr = new Error(`Primary(${primaryProvider}): ${(primaryErr as any)?.message ?? primaryErr}; Backup(${backupProvider}): ${e2.message}`);
+      }
+    }
+
+    if (providerOrderId) {
       await supabaseAdmin.from("orders").update({
         provider_order_id: providerOrderId,
-        provider: "thekclaut",
+        provider: usedProvider,
+        provider_service_id_snapshot: usedServiceId,
         provider_status: "Pending",
         status: "processing",
         last_synced_at: new Date().toISOString(),
         updated_at: new Date().toISOString(),
+        error_message: usedProvider !== primaryProvider ? `Primary ${primaryProvider} failed, used backup ${usedProvider}` : null,
       }).eq("id", order.id);
-      return { ok: true, providerOrderId };
-    } catch (e: any) {
-      // Auto-refund on provider failure
-      await supabaseAdmin.from("orders").update({
-        status: "refunded",
-        error_message: `Provider submit failed: ${e.message}`,
-        updated_at: new Date().toISOString(),
-      }).eq("id", order.id);
-      // direct refund
-      await supabaseAdmin.from("wallets").select("balance").eq("user_id", order.user_id).single().then(async ({ data: w }) => {
-        if (w) {
-          await supabaseAdmin.from("wallets").update({ balance: Number(w.balance) + Number(order.price), updated_at: new Date().toISOString() }).eq("user_id", order.user_id);
-          await supabaseAdmin.from("transactions").insert({ user_id: order.user_id, type: "credit", amount: order.price, description: `Refund: ${e.message}`, related_order_id: order.id });
-        }
-      });
-      throw new Error(e.message);
+      return { ok: true, providerOrderId, provider: usedProvider, failedOver: usedProvider !== primaryProvider };
     }
+
+    // Both failed — refund
+    const errMsg = String((primaryErr as any)?.message ?? "Provider submit failed");
+    await supabaseAdmin.from("orders").update({
+      status: "refunded",
+      error_message: `Provider submit failed: ${errMsg}`,
+      updated_at: new Date().toISOString(),
+    }).eq("id", order.id);
+    await supabaseAdmin.from("wallets").select("balance").eq("user_id", order.user_id).single().then(async ({ data: w }) => {
+      if (w) {
+        await supabaseAdmin.from("wallets").update({ balance: Number(w.balance) + Number(order.price), updated_at: new Date().toISOString() }).eq("user_id", order.user_id);
+        await supabaseAdmin.from("transactions").insert({ user_id: order.user_id, type: "credit", amount: order.price, description: `Refund: ${errMsg}`, related_order_id: order.id });
+      }
+    });
+    throw new Error(errMsg);
   });
 
 /** Admin: get the upstream account balance (so you know when to top up SMMStone). */
