@@ -99,11 +99,12 @@ export const syncProviderCatalog = createServerFn({ method: "POST" })
 /** Admin: list provider_services (paginated + filtered). */
 export const listProviderServices = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: { search?: string; platform?: string; category?: string; limit?: number; offset?: number }) => d ?? {})
+  .inputValidator((d: { search?: string; platform?: string; category?: string; provider?: string; limit?: number; offset?: number }) => d ?? {})
   .handler(async ({ data, context }) => {
     await assertAdmin(context);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    let q = supabaseAdmin.from("provider_services").select("*", { count: "exact" }).order("platform").order("name");
+    let q = supabaseAdmin.from("provider_services").select("*", { count: "exact" }).order("provider").order("platform").order("name");
+    if (data.provider) q = q.eq("provider", data.provider);
     if (data.platform) q = q.eq("platform", data.platform);
     if (data.category) q = q.eq("category", data.category);
     if (data.search) q = q.ilike("name", `%${data.search}%`);
