@@ -8,6 +8,7 @@ import {
 import { useMemo, useState } from "react";
 import { Loader2, Search, RefreshCw, Trash2, Eye } from "lucide-react";
 import { toast } from "sonner";
+import { ProviderBadge } from "@/components/ProviderBadge";
 
 export const Route = createFileRoute("/control-panel/services")({
   head: () => ({ meta: [{ title: "Services — Admin" }, { name: "robots", content: "noindex" }] }),
@@ -134,13 +135,13 @@ function ServicesPage() {
           <table className="w-full text-sm">
             <thead className="bg-slate-950/60 text-xs uppercase text-slate-500">
               <tr>
-                {["Platform", "Category", "Code", "Service Name", "Cost/1k (₦)", "Price/1k (₦)", "Refill Status", "Active", ""].map((h) =>
+                {["Provider", "Platform", "Category", "Code", "Service Name", "Cost/1k (₦)", "Price/1k (₦)", "Refill Status", "Active", ""].map((h) =>
                   <th key={h} className="text-left px-3 py-2 whitespace-nowrap">{h}</th>)}
               </tr>
             </thead>
             <tbody>
-              {products.isLoading && <tr><td colSpan={9} className="p-6 text-center text-slate-500"><Loader2 className="inline h-4 w-4 animate-spin" /></td></tr>}
-              {!products.isLoading && filtered.length === 0 && <tr><td colSpan={9} className="p-6 text-center text-slate-500">No products. Click "Import live catalog" to load 291 items.</td></tr>}
+              {products.isLoading && <tr><td colSpan={10} className="p-6 text-center text-slate-500"><Loader2 className="inline h-4 w-4 animate-spin" /></td></tr>}
+              {!products.isLoading && filtered.length === 0 && <tr><td colSpan={10} className="p-6 text-center text-slate-500">No products. Click "Import live catalog" to load 291 items.</td></tr>}
               {filtered.map((p: any) => {
                 const cost = Number(p.cost_per_1k ?? 0);
                 const globalPrice = cost * (1 + globalMarkup);
@@ -148,6 +149,7 @@ function ServicesPage() {
                 const hasOverride = p.price_override_per_1k != null;
                 return (
                   <tr key={p.id} className="border-t border-slate-800 hover:bg-slate-950/40 align-top">
+                    <td className="px-3 py-2 whitespace-nowrap"><ProviderBadge provider={p.provider} /></td>
                     <td className="px-3 py-2 text-slate-400 whitespace-nowrap">{p.platform}</td>
                     <td className="px-3 py-2 text-slate-400 text-xs">{p.category ?? "—"}</td>
                     <td className="px-3 py-2 font-mono text-xs text-slate-500">{p.provider_service_id}</td>

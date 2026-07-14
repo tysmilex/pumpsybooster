@@ -9,6 +9,7 @@ import {
   createProduct, updateProduct, deleteProduct,
   getMarkup, updateMarkup, seedProductsFromPriceList,
 } from "@/lib/catalog/catalog.functions";
+import { ProviderBadge } from "@/components/ProviderBadge";
 
 export const Route = createFileRoute("/control-panel/catalog")({
   head: () => ({ meta: [{ title: "Catalog — Admin" }, { name: "robots", content: "noindex" }] }),
@@ -113,11 +114,12 @@ function ProviderServicesTab() {
         <div className="overflow-x-auto border border-slate-800 rounded-lg">
           <table className="w-full text-sm">
             <thead className="bg-slate-900 text-slate-400 text-xs uppercase">
-              <tr><th className="text-left px-3 py-2">Service ID</th><th className="text-left px-3 py-2">Platform</th><th className="text-left px-3 py-2">Category</th><th className="text-left px-3 py-2">Name</th><th className="text-right px-3 py-2">Cost/1K</th><th className="text-right px-3 py-2">Min–Max</th><th className="text-center px-3 py-2">Refill</th></tr>
+              <tr><th className="text-left px-3 py-2">Provider</th><th className="text-left px-3 py-2">Service ID</th><th className="text-left px-3 py-2">Platform</th><th className="text-left px-3 py-2">Category</th><th className="text-left px-3 py-2">Name</th><th className="text-right px-3 py-2">Cost/1K</th><th className="text-right px-3 py-2">Min–Max</th><th className="text-center px-3 py-2">Refill</th></tr>
             </thead>
             <tbody>
               {(data?.rows ?? []).map((s: any) => (
                 <tr key={s.id} className="border-t border-slate-800 hover:bg-slate-900/60">
+                  <td className="px-3 py-2"><ProviderBadge provider={s.provider} /></td>
                   <td className="px-3 py-2 font-mono text-xs">{s.service_id}</td>
                   <td className="px-3 py-2">{s.platform}</td>
                   <td className="px-3 py-2 text-slate-400 text-xs">{s.category}</td>
@@ -128,7 +130,7 @@ function ProviderServicesTab() {
                 </tr>
               ))}
               {(data?.rows ?? []).length === 0 && (
-                <tr><td colSpan={7} className="px-3 py-8 text-center text-slate-500 text-sm">No services yet. Click "Sync from TheKclaut" to import the catalog.</td></tr>
+                <tr><td colSpan={8} className="px-3 py-8 text-center text-slate-500 text-sm">No services yet. Click "Sync" to import the catalog.</td></tr>
               )}
             </tbody>
           </table>
@@ -176,6 +178,7 @@ function ProductsTab() {
           <table className="w-full text-sm">
             <thead className="bg-slate-900 text-slate-400 text-xs uppercase">
               <tr>
+                <th className="text-left px-3 py-2">Provider</th>
                 <th className="text-left px-3 py-2">Platform</th>
                 <th className="text-left px-3 py-2">Product</th>
                 <th className="text-left px-3 py-2">Mapped service_id</th>
@@ -188,6 +191,7 @@ function ProductsTab() {
             <tbody>
               {(data?.products ?? []).map((p: any) => (
                 <tr key={p.id} className="border-t border-slate-800 hover:bg-slate-900/60">
+                  <td className="px-3 py-2"><ProviderBadge provider={p.provider} /></td>
                   <td className="px-3 py-2">{p.platform}</td>
                   <td className="px-3 py-2">
                     <div>{p.display_name}</div>
@@ -207,7 +211,7 @@ function ProductsTab() {
                 </tr>
               ))}
               {(data?.products ?? []).length === 0 && (
-                <tr><td colSpan={7} className="px-3 py-8 text-center text-slate-500 text-sm">No products yet. Sync provider services first, then click "New product" or "Seed from price list".</td></tr>
+                <tr><td colSpan={8} className="px-3 py-8 text-center text-slate-500 text-sm">No products yet. Sync provider services first, then click "New product" or "Seed from price list".</td></tr>
               )}
             </tbody>
           </table>
