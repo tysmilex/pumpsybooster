@@ -5,7 +5,7 @@ import { useMemo, useState } from "react";
 import { toast } from "sonner";
 import { Loader2, RefreshCw, Search, Plus, Trash2, AlertTriangle, Sparkles, Download } from "lucide-react";
 import {
-  syncProviderCatalog, listProviderServices, listProducts,
+  listProviderServices, listProducts,
   createProduct, updateProduct, deleteProduct,
   getMarkup, updateMarkup, seedProductsFromPriceList,
 } from "@/lib/catalog/catalog.functions";
