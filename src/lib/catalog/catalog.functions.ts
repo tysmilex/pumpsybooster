@@ -138,7 +138,7 @@ export const listProducts = createServerFn({ method: "POST" })
     void context;
 
     const enriched = (products ?? []).map((p: any) => {
-      const ps = psMap.get(String(p.provider_service_id));
+      const ps = psMap.get(`${p.provider}::${p.provider_service_id}`);
       const cost = ps ? Number(ps.cost_per_1k) : null;
       const selling_per_1k = cost != null ? Number((cost * (1 + markup)).toFixed(4)) : null;
       return {
