@@ -125,12 +125,13 @@ export const listProducts = createServerFn({ method: "POST" })
     const { data: products, error } = await q;
     if (error) throw new Error(error.message);
 
+    const providersInUse = Array.from(new Set((products ?? []).map((p: any) => p.provider))).filter(Boolean) as string[];
     const ids = Array.from(new Set((products ?? []).map((p: any) => p.provider_service_id)));
-    const { data: psRows } = ids.length
-      ? await supabaseAdmin.from("provider_services").select("provider, service_id, cost_per_1k, min_order, max_order, refill").eq("provider", "thekclaut").in("service_id", ids)
+    const { data: psRows } = ids.length && providersInUse.length
+      ? await supabaseAdmin.from("provider_services").select("provider, service_id, cost_per_1k, min_order, max_order, refill").in("provider", providersInUse).in("service_id", ids)
       : { data: [] as any[] };
     const psMap = new Map<string, any>();
-    for (const r of psRows ?? []) psMap.set(String(r.service_id), r);
+    for (const r of psRows ?? []) psMap.set(`${r.provider}::${r.service_id}`, r);
 
     const { data: settings } = await supabaseAdmin.from("app_settings").select("markup_percent").eq("id", 1).maybeSingle();
     const markup = Number(settings?.markup_percent ?? 0.2);
