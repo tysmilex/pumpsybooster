@@ -197,8 +197,10 @@ export const updateProduct = createServerFn({ method: "POST" })
     await assertAdmin(context);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     if (data.patch.provider_service_id) {
-      const { data: ps } = await supabaseAdmin.from("provider_services").select("service_id").eq("provider", "thekclaut").eq("service_id", data.patch.provider_service_id).maybeSingle();
-      if (!ps) throw new Error("provider_service_id not found");
+      const { data: existing } = await supabaseAdmin.from("products").select("provider").eq("id", data.id).maybeSingle();
+      const provider = existing?.provider ?? "thekclaut";
+      const { data: ps } = await supabaseAdmin.from("provider_services").select("service_id").eq("provider", provider).eq("service_id", data.patch.provider_service_id).maybeSingle();
+      if (!ps) throw new Error("provider_service_id not found for provider " + provider);
     }
     if (data.patch.price_override_per_1k != null && (!Number.isFinite(data.patch.price_override_per_1k) || data.patch.price_override_per_1k < 0)) {
       throw new Error("price_override_per_1k must be a non-negative number");
