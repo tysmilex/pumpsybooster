@@ -159,7 +159,7 @@ export const createProduct = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d: {
     platform: string; category?: string; display_name: string; description?: string;
-    provider_service_id: string; is_active?: boolean; sort_order?: number;
+    provider_service_id: string; provider?: string; is_active?: boolean; sort_order?: number;
   }) => {
     if (!d.platform || !d.display_name || !d.provider_service_id) throw new Error("platform, display_name and provider_service_id required");
     return d;
@@ -167,23 +167,24 @@ export const createProduct = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     await assertAdmin(context);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const provider = data.provider || "thekclaut";
     const { data: ps, error: psErr } = await supabaseAdmin.from("provider_services")
-      .select("service_id, name, cost_per_1k").eq("provider", "thekclaut").eq("service_id", data.provider_service_id).maybeSingle();
-    if (psErr || !ps) throw new Error("provider_service_id not found — run catalog sync first");
+      .select("service_id, name, cost_per_1k").eq("provider", provider).eq("service_id", data.provider_service_id).maybeSingle();
+    if (psErr || !ps) throw new Error("provider_service_id not found for provider " + provider);
     const { data: row, error } = await supabaseAdmin.from("products").insert({
       platform: data.platform,
       category: data.category ?? null,
       display_name: data.display_name,
       description: data.description ?? null,
       provider_service_id: data.provider_service_id,
-      provider: "thekclaut",
+      provider,
       is_active: data.is_active ?? true,
       sort_order: data.sort_order ?? 0,
     }).select().single();
     if (error) throw new Error(error.message);
     await supabaseAdmin.from("admin_audit_log").insert({
       admin_id: context.userId, action: "product_create", entity_type: "product", entity_id: row.id,
-      details: { provider_service_id: data.provider_service_id, mapped_name: ps.name },
+      details: { provider, provider_service_id: data.provider_service_id, mapped_name: ps.name },
     });
     return row;
   });
