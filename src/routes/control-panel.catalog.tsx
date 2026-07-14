@@ -3,12 +3,13 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
-import { Loader2, RefreshCw, Search, Plus, Trash2, AlertTriangle, Sparkles } from "lucide-react";
+import { Loader2, RefreshCw, Search, Plus, Trash2, AlertTriangle, Sparkles, Download } from "lucide-react";
 import {
   syncProviderCatalog, listProviderServices, listProducts,
   createProduct, updateProduct, deleteProduct,
   getMarkup, updateMarkup, seedProductsFromPriceList,
 } from "@/lib/catalog/catalog.functions";
+import { syncProviderServices, importProviderServicesAsProducts, listProviders } from "@/lib/providers/providers.functions";
 import { ProviderBadge } from "@/components/ProviderBadge";
 
 export const Route = createFileRoute("/control-panel/catalog")({
