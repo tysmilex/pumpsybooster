@@ -168,8 +168,6 @@ function ProviderServicesTab() {
           </table>
         </div>
       )}
-      {/* eslint-disable-next-line @typescript-eslint/no-unused-vars */}
-      <div className="hidden">{syncProviderCatalog.name}</div>
     </div>
   );
 }
