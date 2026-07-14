@@ -77,21 +77,35 @@ function MarkupTab() {
 
 /* ---------------- Provider services tab ---------------- */
 function ProviderServicesTab() {
-  const sync = useServerFn(syncProviderCatalog);
+  const syncOne = useServerFn(syncProviderServices);
   const list = useServerFn(listProviderServices);
+  const listProv = useServerFn(listProviders);
+  const importAsProduct = useServerFn(importProviderServicesAsProducts);
   const [search, setSearch] = useState("");
   const [platform, setPlatform] = useState("");
+  const [provider, setProvider] = useState("");
   const qc = useQueryClient();
+
+  const provs = useQuery({ queryKey: ["providers-list-catalog"], queryFn: () => listProv({}) });
   const { data, isLoading, isFetching } = useQuery({
-    queryKey: ["provider_services", search, platform],
-    queryFn: () => list({ data: { search: search || undefined, platform: platform || undefined, limit: 200 } }),
+    queryKey: ["provider_services", search, platform, provider],
+    queryFn: () => list({ data: { search: search || undefined, platform: platform || undefined, provider: provider || undefined, limit: 200 } }),
   });
+
   const syncMut = useMutation({
-    mutationFn: () => sync({}),
-    onSuccess: (r: any) => { toast.success(`Synced ${r.upserted} services (${r.stale} stale)`); qc.invalidateQueries({ queryKey: ["provider_services"] }); qc.invalidateQueries({ queryKey: ["products"] }); },
+    mutationFn: (code: string) => syncOne({ data: { code } }),
+    onSuccess: (r: any, code) => { toast.success(`${code}: synced ${r.upserted} services (${r.stale} stale)`); qc.invalidateQueries({ queryKey: ["provider_services"] }); qc.invalidateQueries({ queryKey: ["products"] }); qc.invalidateQueries({ queryKey: ["providers-list-catalog"] }); },
     onError: (e: any) => toast.error(e.message),
   });
+
+  const importMut = useMutation({
+    mutationFn: (row: any) => importAsProduct({ data: { code: row.provider, serviceIds: [String(row.service_id)], activate: true } }),
+    onSuccess: (r: any) => { toast.success(`Imported ${r.imported} product${r.imported === 1 ? "" : "s"}`); qc.invalidateQueries({ queryKey: ["products"] }); qc.invalidateQueries({ queryKey: ["providers-list-catalog"] }); },
+    onError: (e: any) => toast.error(e.message),
+  });
+
   const platforms = useMemo(() => Array.from(new Set((data?.rows ?? []).map((r: any) => r.platform))).filter(Boolean) as string[], [data]);
+
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center gap-2">
@@ -100,22 +114,33 @@ function ProviderServicesTab() {
           <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search service name…"
             className="pl-8 pr-3 py-2 bg-slate-900 border border-slate-800 rounded text-sm w-64" />
         </div>
+        <select value={provider} onChange={(e) => setProvider(e.target.value)}
+          className="px-3 py-2 bg-slate-900 border border-slate-800 rounded text-sm">
+          <option value="">All providers</option>
+          {(provs.data ?? []).map((p: any) => (
+            <option key={p.code} value={p.code}>{p.name} ({p.service_count ?? 0})</option>
+          ))}
+        </select>
         <select value={platform} onChange={(e) => setPlatform(e.target.value)}
           className="px-3 py-2 bg-slate-900 border border-slate-800 rounded text-sm">
           <option value="">All platforms</option>
           {platforms.map((p) => <option key={p} value={p}>{p}</option>)}
         </select>
         <div className="text-xs text-slate-500 ml-2">{data?.count ?? 0} services · {isFetching && <span className="text-slate-600">refreshing…</span>}</div>
-        <button disabled={syncMut.isPending} onClick={() => syncMut.mutate()}
-          className="ml-auto flex items-center gap-2 px-3 py-2 bg-slate-100 text-slate-900 rounded text-sm font-medium disabled:opacity-50">
-          {syncMut.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <RefreshCw className="h-4 w-4" />} Sync from TheKclaut
-        </button>
+        <div className="ml-auto flex gap-2 flex-wrap">
+          {(provs.data ?? []).filter((p: any) => p.is_active).map((p: any) => (
+            <button key={p.code} disabled={syncMut.isPending} onClick={() => syncMut.mutate(p.code)}
+              className="flex items-center gap-2 px-3 py-2 bg-slate-100 text-slate-900 rounded text-sm font-medium disabled:opacity-50">
+              {syncMut.isPending && syncMut.variables === p.code ? <Loader2 className="h-4 w-4 animate-spin" /> : <RefreshCw className="h-4 w-4" />} Sync {p.name}
+            </button>
+          ))}
+        </div>
       </div>
       {isLoading ? <Spinner /> : (
         <div className="overflow-x-auto border border-slate-800 rounded-lg">
           <table className="w-full text-sm">
             <thead className="bg-slate-900 text-slate-400 text-xs uppercase">
-              <tr><th className="text-left px-3 py-2">Provider</th><th className="text-left px-3 py-2">Service ID</th><th className="text-left px-3 py-2">Platform</th><th className="text-left px-3 py-2">Category</th><th className="text-left px-3 py-2">Name</th><th className="text-right px-3 py-2">Cost/1K</th><th className="text-right px-3 py-2">Min–Max</th><th className="text-center px-3 py-2">Refill</th></tr>
+              <tr><th className="text-left px-3 py-2">Provider</th><th className="text-left px-3 py-2">Service ID</th><th className="text-left px-3 py-2">Platform</th><th className="text-left px-3 py-2">Category</th><th className="text-left px-3 py-2">Name</th><th className="text-right px-3 py-2">Cost/1K</th><th className="text-right px-3 py-2">Min–Max</th><th className="text-center px-3 py-2">Refill</th><th className="text-right px-3 py-2">Action</th></tr>
             </thead>
             <tbody>
               {(data?.rows ?? []).map((s: any) => (
@@ -128,15 +153,23 @@ function ProviderServicesTab() {
                   <td className="px-3 py-2 text-right">{NGN(s.cost_per_1k)}</td>
                   <td className="px-3 py-2 text-right text-xs text-slate-400">{s.min_order}–{s.max_order}</td>
                   <td className="px-3 py-2 text-center text-xs">{s.refill ? "✓" : "—"}</td>
+                  <td className="px-3 py-2 text-right">
+                    <button disabled={importMut.isPending} onClick={() => importMut.mutate(s)}
+                      className="inline-flex items-center gap-1 px-2 py-1 text-xs bg-emerald-800 hover:bg-emerald-700 rounded disabled:opacity-50">
+                      <Download className="h-3 w-3" /> Import
+                    </button>
+                  </td>
                 </tr>
               ))}
               {(data?.rows ?? []).length === 0 && (
-                <tr><td colSpan={8} className="px-3 py-8 text-center text-slate-500 text-sm">No services yet. Click "Sync" to import the catalog.</td></tr>
+                <tr><td colSpan={9} className="px-3 py-8 text-center text-slate-500 text-sm">No services yet. Click a "Sync" button above to import a provider's catalog.</td></tr>
               )}
             </tbody>
           </table>
         </div>
       )}
+      {/* eslint-disable-next-line @typescript-eslint/no-unused-vars */}
+      <div className="hidden">{syncProviderCatalog.name}</div>
     </div>
   );
 }
