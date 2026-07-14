@@ -99,11 +99,12 @@ export const syncProviderCatalog = createServerFn({ method: "POST" })
 /** Admin: list provider_services (paginated + filtered). */
 export const listProviderServices = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: { search?: string; platform?: string; category?: string; limit?: number; offset?: number }) => d ?? {})
+  .inputValidator((d: { search?: string; platform?: string; category?: string; provider?: string; limit?: number; offset?: number }) => d ?? {})
   .handler(async ({ data, context }) => {
     await assertAdmin(context);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    let q = supabaseAdmin.from("provider_services").select("*", { count: "exact" }).order("platform").order("name");
+    let q = supabaseAdmin.from("provider_services").select("*", { count: "exact" }).order("provider").order("platform").order("name");
+    if (data.provider) q = q.eq("provider", data.provider);
     if (data.platform) q = q.eq("platform", data.platform);
     if (data.category) q = q.eq("category", data.category);
     if (data.search) q = q.ilike("name", `%${data.search}%`);
@@ -125,19 +126,20 @@ export const listProducts = createServerFn({ method: "POST" })
     const { data: products, error } = await q;
     if (error) throw new Error(error.message);
 
+    const providersInUse = Array.from(new Set((products ?? []).map((p: any) => p.provider))).filter(Boolean) as string[];
     const ids = Array.from(new Set((products ?? []).map((p: any) => p.provider_service_id)));
-    const { data: psRows } = ids.length
-      ? await supabaseAdmin.from("provider_services").select("provider, service_id, cost_per_1k, min_order, max_order, refill").eq("provider", "thekclaut").in("service_id", ids)
+    const { data: psRows } = ids.length && providersInUse.length
+      ? await supabaseAdmin.from("provider_services").select("provider, service_id, cost_per_1k, min_order, max_order, refill").in("provider", providersInUse).in("service_id", ids)
       : { data: [] as any[] };
     const psMap = new Map<string, any>();
-    for (const r of psRows ?? []) psMap.set(String(r.service_id), r);
+    for (const r of psRows ?? []) psMap.set(`${r.provider}::${r.service_id}`, r);
 
     const { data: settings } = await supabaseAdmin.from("app_settings").select("markup_percent").eq("id", 1).maybeSingle();
     const markup = Number(settings?.markup_percent ?? 0.2);
     void context;
 
     const enriched = (products ?? []).map((p: any) => {
-      const ps = psMap.get(String(p.provider_service_id));
+      const ps = psMap.get(`${p.provider}::${p.provider_service_id}`);
       const cost = ps ? Number(ps.cost_per_1k) : null;
       const selling_per_1k = cost != null ? Number((cost * (1 + markup)).toFixed(4)) : null;
       return {
@@ -158,7 +160,7 @@ export const createProduct = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d: {
     platform: string; category?: string; display_name: string; description?: string;
-    provider_service_id: string; is_active?: boolean; sort_order?: number;
+    provider_service_id: string; provider?: string; is_active?: boolean; sort_order?: number;
   }) => {
     if (!d.platform || !d.display_name || !d.provider_service_id) throw new Error("platform, display_name and provider_service_id required");
     return d;
@@ -166,23 +168,24 @@ export const createProduct = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     await assertAdmin(context);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const provider = data.provider || "thekclaut";
     const { data: ps, error: psErr } = await supabaseAdmin.from("provider_services")
-      .select("service_id, name, cost_per_1k").eq("provider", "thekclaut").eq("service_id", data.provider_service_id).maybeSingle();
-    if (psErr || !ps) throw new Error("provider_service_id not found — run catalog sync first");
+      .select("service_id, name, cost_per_1k").eq("provider", provider).eq("service_id", data.provider_service_id).maybeSingle();
+    if (psErr || !ps) throw new Error("provider_service_id not found for provider " + provider);
     const { data: row, error } = await supabaseAdmin.from("products").insert({
       platform: data.platform,
       category: data.category ?? null,
       display_name: data.display_name,
       description: data.description ?? null,
       provider_service_id: data.provider_service_id,
-      provider: "thekclaut",
+      provider,
       is_active: data.is_active ?? true,
       sort_order: data.sort_order ?? 0,
     }).select().single();
     if (error) throw new Error(error.message);
     await supabaseAdmin.from("admin_audit_log").insert({
       admin_id: context.userId, action: "product_create", entity_type: "product", entity_id: row.id,
-      details: { provider_service_id: data.provider_service_id, mapped_name: ps.name },
+      details: { provider, provider_service_id: data.provider_service_id, mapped_name: ps.name },
     });
     return row;
   });
@@ -195,8 +198,10 @@ export const updateProduct = createServerFn({ method: "POST" })
     await assertAdmin(context);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     if (data.patch.provider_service_id) {
-      const { data: ps } = await supabaseAdmin.from("provider_services").select("service_id").eq("provider", "thekclaut").eq("service_id", data.patch.provider_service_id).maybeSingle();
-      if (!ps) throw new Error("provider_service_id not found");
+      const { data: existing } = await supabaseAdmin.from("products").select("provider").eq("id", data.id).maybeSingle();
+      const provider = existing?.provider ?? "thekclaut";
+      const { data: ps } = await supabaseAdmin.from("provider_services").select("service_id").eq("provider", provider).eq("service_id", data.patch.provider_service_id).maybeSingle();
+      if (!ps) throw new Error("provider_service_id not found for provider " + provider);
     }
     if (data.patch.price_override_per_1k != null && (!Number.isFinite(data.patch.price_override_per_1k) || data.patch.price_override_per_1k < 0)) {
       throw new Error("price_override_per_1k must be a non-negative number");

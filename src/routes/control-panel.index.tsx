@@ -2,9 +2,11 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { getDashboardStats, refreshProviderBalance } from "@/lib/admin/admin.functions";
+import { listProviders, refreshProviderBalance as refreshOne } from "@/lib/providers/providers.functions";
 import { RefreshCw, TrendingUp, TrendingDown, DollarSign, Users, ShoppingCart, AlertTriangle, Loader2 } from "lucide-react";
 import { LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid } from "recharts";
 import { toast } from "sonner";
+import { ProviderBadge } from "@/components/ProviderBadge";
 
 export const Route = createFileRoute("/control-panel/")({
   head: () => ({ meta: [{ title: "Admin Dashboard" }, { name: "robots", content: "noindex" }] }),
@@ -47,6 +49,8 @@ function AdminDashboard() {
           </div>
         </div>
       )}
+
+      <ProvidersRow />
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
         <BalanceCard balance={balance} />
@@ -191,3 +195,47 @@ function TopTable({ rows, valueLabel, format, field }: { rows: any[]; valueLabel
     </table>
   );
 }
+
+function ProvidersRow() {
+  const list = useServerFn(listProviders);
+  const refresh = useServerFn(refreshOne);
+  const { data, refetch } = useQuery({ queryKey: ["providers-dashboard"], queryFn: () => list({}) });
+  const mut = useMutation({
+    mutationFn: (code: string) => refresh({ data: { code } }),
+    onSuccess: (_r, code) => { toast.success(`${code} balance refreshed`); refetch(); },
+    onError: (e: any) => toast.error(e.message),
+  });
+  const rows = data ?? [];
+  if (rows.length === 0) return null;
+  return (
+    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+      {rows.map((p: any) => {
+        const low = Number(p.balance ?? 0) < Number(p.low_balance_threshold ?? 0);
+        return (
+          <div key={p.code} className="bg-slate-900 border border-slate-800 rounded-lg p-5">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <ProviderBadge provider={p.code} />
+                <span className={`text-xs px-2 py-0.5 rounded ${p.is_active ? "bg-emerald-950 text-emerald-300" : "bg-slate-800 text-slate-400"}`}>{p.is_active ? "active" : "disabled"}</span>
+                {!p.api_key_present && <span className="text-xs px-2 py-0.5 rounded bg-red-950 text-red-300">no API key</span>}
+              </div>
+              <button onClick={() => mut.mutate(p.code)} disabled={mut.isPending && mut.variables === p.code}
+                className="inline-flex items-center gap-1 text-xs text-slate-400 hover:text-slate-100">
+                {mut.isPending && mut.variables === p.code ? <Loader2 className="h-3 w-3 animate-spin" /> : <RefreshCw className="h-3 w-3" />} refresh
+              </button>
+            </div>
+            <div className="mt-3 text-2xl font-semibold">
+              {Number(p.balance ?? 0).toFixed(2)} <span className="text-sm text-slate-500">{p.balance_currency || ""}</span>
+            </div>
+            <div className="text-xs text-slate-500 mt-1">
+              {p.service_count ?? 0} services synced · {p.product_count ?? 0} products mapped
+            </div>
+            {low && <div className="text-xs text-amber-400 mt-1 flex items-center gap-1"><AlertTriangle className="h-3 w-3" /> Below low-balance threshold ({Number(p.low_balance_threshold ?? 0).toFixed(2)})</div>}
+            {p.last_error && <div className="text-xs text-red-400 mt-1">{p.last_error}</div>}
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
