@@ -196,3 +196,56 @@ export const setProductBackup = createServerFn({ method: "POST" })
     if (error) throw new Error(error.message);
     return { ok: true };
   });
+
+/** Admin: bulk-import EVERY synced provider_service for a provider that has no product yet. */
+export const importAllProviderServices = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: { code: string; markupPercent?: number; activate?: boolean }) => d)
+  .handler(async ({ data, context }) => {
+    await assertAdmin(context);
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+
+    const { data: existing } = await supabaseAdmin
+      .from("products").select("provider_service_id").eq("provider", data.code);
+    const have = new Set((existing ?? []).map((r: any) => String(r.provider_service_id)));
+
+    const all: any[] = [];
+    for (let from = 0; ; from += 1000) {
+      const { data: page, error } = await supabaseAdmin
+        .from("provider_services").select("*").eq("provider", data.code).range(from, from + 999);
+      if (error) throw new Error(error.message);
+      if (!page?.length) break;
+      all.push(...page);
+      if (page.length < 1000) break;
+    }
+
+    const rows = all
+      .filter((s) => !have.has(String(s.service_id)))
+      .map((s) => ({
+        provider: data.code,
+        provider_service_id: String(s.service_id),
+        platform: s.platform ?? "Other",
+        category: s.category,
+        display_name: s.name,
+        description: null,
+        is_active: data.activate ?? true,
+        sort_order: 0,
+        price_override_per_1k: data.markupPercent != null
+          ? Number((Number(s.cost_per_1k) * (1 + data.markupPercent)).toFixed(4))
+          : null,
+      }));
+
+    let imported = 0;
+    for (let i = 0; i < rows.length; i += 500) {
+      const chunk = rows.slice(i, i + 500);
+      const { error } = await supabaseAdmin.from("products").insert(chunk as any);
+      if (error) throw new Error(error.message);
+      imported += chunk.length;
+    }
+
+    await supabaseAdmin.from("admin_audit_log").insert({
+      admin_id: context.userId, action: "products_import_all_from_provider", entity_type: "provider",
+      entity_id: data.code, details: { imported, available: all.length, skipped_existing: all.length - rows.length },
+    });
+    return { imported, available: all.length, skippedExisting: all.length - rows.length };
+  });

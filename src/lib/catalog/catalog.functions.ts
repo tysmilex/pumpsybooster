@@ -2,20 +2,12 @@ import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import priceList from "./price-list.seed.json";
 
-const DEFAULT_URL = "https://thekclaut.com/api/v2";
-
-async function callProvider(body: Record<string, string | number>) {
-  const url = (process.env.SMM_PROVIDER_URL as string) || DEFAULT_URL;
-  const key = process.env.THEKCLAUT_API_KEY;
-  if (!key) throw new Error("THEKCLAUT_API_KEY not configured");
-  const form = new URLSearchParams({ key, ...Object.fromEntries(Object.entries(body).map(([k, v]) => [k, String(v)])) });
-  const res = await fetch(url, { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: form.toString() });
-  const text = await res.text();
-  let json: any;
-  try { json = JSON.parse(text); } catch { throw new Error(`Provider returned non-JSON: ${text.slice(0, 300)}`); }
-  if (json?.error) throw new Error(`Provider: ${json.error}`);
-  return json;
+/** Provider-aware call: routes to the right API URL + key based on the provider code. */
+async function callProvider(providerCode: string, body: Record<string, string | number>) {
+  const { callProvider: callAny } = await import("@/lib/providers/provider.server");
+  return callAny(providerCode, body);
 }
+
 
 async function assertAdmin(ctx: { supabase: any; userId: string }) {
   const { data, error } = await ctx.supabase.rpc("has_role", { _user_id: ctx.userId, _role: "admin" });
@@ -49,7 +41,7 @@ export const syncProviderCatalog = createServerFn({ method: "POST" })
   .handler(async ({ context }) => {
     await assertAdmin(context);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const services = await callProvider({ action: "services" });
+    const services = await callProvider("thekclaut", { action: "services" });
     if (!Array.isArray(services)) throw new Error("Provider did not return an array");
 
     const rows = services.map((s: any) => {
@@ -240,7 +232,7 @@ export const importLiveCatalog = createServerFn({ method: "POST" })
       refill_status: string | null; avg_time: string | null;
     }>;
 
-    const live = await callProvider({ action: "services" });
+    const live = await callProvider("thekclaut", { action: "services" });
     if (!Array.isArray(live)) throw new Error("Provider did not return an array");
     const liveMap = new Map<string, any>();
     for (const s of live) liveMap.set(String(s.service ?? s.id ?? "").trim(), s);
@@ -309,13 +301,16 @@ export const previewProviderPayload = createServerFn({ method: "POST" })
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: p, error } = await supabaseAdmin.from("products").select("*").eq("id", data.productId).single();
     if (error || !p) throw new Error("Product not found");
+    const { loadProvider } = await import("@/lib/providers/provider.server");
+    const prov = await loadProvider(String(p.provider ?? "thekclaut"));
     return {
       product: { id: p.id, display_name: p.display_name, platform: p.platform, category: p.category },
-      endpoint: process.env.SMM_PROVIDER_URL || "https://thekclaut.com/api/v2",
+      provider: prov.code,
+      endpoint: prov.api_url,
       method: "POST",
       contentType: "application/x-www-form-urlencoded",
       payload: {
-        key: "<THEKCLAUT_API_KEY>",
+        key: `<${prov.api_key_env}>`,
         action: "add",
         service: p.provider_service_id,
         link: (data.link ?? "https://example.com/target").trim(),
@@ -477,9 +472,10 @@ export const placeProductOrder = createServerFn({ method: "POST" })
     });
     if (error) return { ok: false as const, error: error.message };
 
-    // 2) Submit to provider using the SNAPSHOTTED provider_service_id (never re-looked-up)
+    // 2) Submit to provider using the SNAPSHOTTED provider code + service id (never re-looked-up)
+    const providerCode = String((order as any).provider ?? "thekclaut");
     try {
-      const res = await callProvider({
+      const res = await callProvider(providerCode, {
         action: "add",
         service: (order as any).provider_service_id_snapshot,
         link: (order as any).link,
@@ -489,7 +485,7 @@ export const placeProductOrder = createServerFn({ method: "POST" })
       if (!providerOrderId) throw new Error("Provider did not return an order id");
       await supabaseAdmin.from("orders").update({
         provider_order_id: providerOrderId,
-        provider: "thekclaut",
+        provider: providerCode,
         provider_status: "Pending",
         status: "processing",
         last_synced_at: new Date().toISOString(),
@@ -510,7 +506,7 @@ export const placeProductOrder = createServerFn({ method: "POST" })
     }
   });
 
-/** Bulk status check for all processing orders (called by cron and admin button). */
+/** Bulk status check for all processing orders (called by cron and admin button). Grouped per provider. */
 export const checkOrdersStatus = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
@@ -518,14 +514,32 @@ export const checkOrdersStatus = createServerFn({ method: "POST" })
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: orders } = await supabaseAdmin.from("orders").select("*").in("status", ["pending", "processing"]).not("provider_order_id", "is", null).limit(500);
     if (!orders?.length) return { synced: 0, total: 0 };
-    const ids = orders.map((o: any) => o.provider_order_id).join(",");
-    const res: any = await callProvider({ action: "status", orders: ids });
     const { applyStatusUpdate } = await import("@/lib/smm.functions");
-    let synced = 0;
+
+    // Group by the order's own provider so each batch hits the right API.
+    const byProvider = new Map<string, any[]>();
     for (const o of orders as any[]) {
-      const r = res?.[o.provider_order_id];
-      if (!r) continue;
-      try { await applyStatusUpdate(supabaseAdmin, o, r); synced++; } catch { /* skip */ }
+      const code = String(o.provider ?? "thekclaut");
+      const arr = byProvider.get(code) ?? [];
+      arr.push(o);
+      byProvider.set(code, arr);
+    }
+
+    let synced = 0;
+    for (const [code, group] of byProvider) {
+      const ids = group.map((o) => o.provider_order_id).join(",");
+      let res: any;
+      try {
+        res = await callProvider(code, { action: "status", orders: ids });
+      } catch (e) {
+        console.error(`checkOrdersStatus ${code}:`, (e as any)?.message);
+        continue;
+      }
+      for (const o of group) {
+        const r = res?.[o.provider_order_id];
+        if (!r) continue;
+        try { await applyStatusUpdate(supabaseAdmin, o, r); synced++; } catch { /* skip */ }
+      }
     }
     return { synced, total: orders.length };
   });

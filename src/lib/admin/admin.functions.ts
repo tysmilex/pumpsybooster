@@ -202,10 +202,10 @@ export const adminOrderAction = createServerFn({ method: "POST" })
     }
 
     if (data.action === "resync") {
-      const { callProvider } = await import("./provider.server");
+      const { callProvider } = await import("@/lib/providers/provider.server");
       const { data: order } = await supabaseAdmin.from("orders").select("*").eq("id", data.orderId).single();
       if (!order?.provider_order_id) throw new Error("Order has no provider reference");
-      const res = await callProvider({ action: "status", order: order.provider_order_id });
+      const res = await callProvider(String(order.provider ?? "thekclaut"), { action: "status", order: order.provider_order_id });
       await supabaseAdmin.from("orders").update({
         provider_status: String(res.status ?? ""),
         remains: res.remains != null ? Number(res.remains) : null,
@@ -353,9 +353,9 @@ export const refreshProviderBalance = createServerFn({ method: "POST" })
   .handler(async ({ context }) => {
     await assertAdmin(context);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { callProvider } = await import("./provider.server");
+    const { callProvider } = await import("@/lib/providers/provider.server");
     try {
-      const res = await callProvider({ action: "balance" });
+      const res = await callProvider("thekclaut", { action: "balance" });
       const { data: fx } = await supabaseAdmin.from("app_settings").select("fx_rate_ngn_per_usd").eq("id", 1).single();
       const usd = Number(res.balance ?? 0);
       const ngn = usd * Number(fx?.fx_rate_ngn_per_usd ?? 1500);
@@ -374,8 +374,8 @@ export const resyncCatalog = createServerFn({ method: "POST" })
   .handler(async ({ context }) => {
     await assertAdmin(context);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { callProvider } = await import("./provider.server");
-    const list = await callProvider({ action: "services" });
+    const { callProvider } = await import("@/lib/providers/provider.server");
+    const list = await callProvider("thekclaut", { action: "services" });
     if (!Array.isArray(list)) throw new Error("Provider did not return a list");
     let changed = 0;
     for (const s of list) {
