@@ -41,7 +41,7 @@ export const syncProviderCatalog = createServerFn({ method: "POST" })
   .handler(async ({ context }) => {
     await assertAdmin(context);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const services = await callProvider({ action: "services" });
+    const services = await callProvider("thekclaut", { action: "services" });
     if (!Array.isArray(services)) throw new Error("Provider did not return an array");
 
     const rows = services.map((s: any) => {
@@ -232,7 +232,7 @@ export const importLiveCatalog = createServerFn({ method: "POST" })
       refill_status: string | null; avg_time: string | null;
     }>;
 
-    const live = await callProvider({ action: "services" });
+    const live = await callProvider("thekclaut", { action: "services" });
     if (!Array.isArray(live)) throw new Error("Provider did not return an array");
     const liveMap = new Map<string, any>();
     for (const s of live) liveMap.set(String(s.service ?? s.id ?? "").trim(), s);
