@@ -2,20 +2,12 @@ import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import priceList from "./price-list.seed.json";
 
-const DEFAULT_URL = "https://thekclaut.com/api/v2";
-
-async function callProvider(body: Record<string, string | number>) {
-  const url = (process.env.SMM_PROVIDER_URL as string) || DEFAULT_URL;
-  const key = process.env.THEKCLAUT_API_KEY;
-  if (!key) throw new Error("THEKCLAUT_API_KEY not configured");
-  const form = new URLSearchParams({ key, ...Object.fromEntries(Object.entries(body).map(([k, v]) => [k, String(v)])) });
-  const res = await fetch(url, { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: form.toString() });
-  const text = await res.text();
-  let json: any;
-  try { json = JSON.parse(text); } catch { throw new Error(`Provider returned non-JSON: ${text.slice(0, 300)}`); }
-  if (json?.error) throw new Error(`Provider: ${json.error}`);
-  return json;
+/** Provider-aware call: routes to the right API URL + key based on the provider code. */
+async function callProvider(providerCode: string, body: Record<string, string | number>) {
+  const { callProvider: callAny } = await import("@/lib/providers/provider.server");
+  return callAny(providerCode, body);
 }
+
 
 async function assertAdmin(ctx: { supabase: any; userId: string }) {
   const { data, error } = await ctx.supabase.rpc("has_role", { _user_id: ctx.userId, _role: "admin" });
