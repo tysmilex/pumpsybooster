@@ -97,6 +97,10 @@ function ProviderCard({ p, onBrowse, onChanged }: { p: any; onBrowse: () => void
           className="px-3 py-1.5 text-sm border border-slate-700 rounded hover:bg-slate-800 disabled:opacity-40 flex items-center gap-1">
           {busy === "sync" ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Download className="h-3.5 w-3.5" />} Sync services
         </button>
+        <button disabled={!!busy} onClick={() => run("importall", () => importAll({ data: { code: p.code, activate: true } }))}
+          className="px-3 py-1.5 text-sm border border-emerald-700 text-emerald-300 rounded hover:bg-slate-800 disabled:opacity-40 flex items-center gap-1">
+          {busy === "importall" ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Download className="h-3.5 w-3.5" />} Import all as products
+        </button>
         <button disabled={!p.api_key_present} onClick={onBrowse}
           className="px-3 py-1.5 text-sm border border-slate-700 rounded hover:bg-slate-800 disabled:opacity-40">
           Browse / import services
