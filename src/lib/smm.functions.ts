@@ -1,19 +1,10 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
-const DEFAULT_PROVIDER_URL = "https://thekclaut.com/api/v2";
-
-async function callProvider(body: Record<string, string | number>) {
-  const url = (process.env.SMM_PROVIDER_URL as string) || DEFAULT_PROVIDER_URL;
-  const key = process.env.THEKCLAUT_API_KEY;
-  if (!key) throw new Error("THEKCLAUT_API_KEY not configured");
-  const form = new URLSearchParams({ key, ...Object.fromEntries(Object.entries(body).map(([k, v]) => [k, String(v)])) });
-  const res = await fetch(url, { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: form.toString() });
-  const text = await res.text();
-  let json: any;
-  try { json = JSON.parse(text); } catch { throw new Error(`Provider returned non-JSON: ${text.slice(0, 300)}`); }
-  if (json?.error) throw new Error(`Provider: ${json.error}`);
-  return json;
+/** Provider-aware call: routes to the right API URL + key based on the provider code. */
+async function callProvider(providerCode: string, body: Record<string, string | number>) {
+  const { callProvider: callAny } = await import("@/lib/providers/provider.server");
+  return callAny(providerCode, body);
 }
 
 async function assertAdmin(ctx: { supabase: any; userId: string }) {
@@ -118,7 +109,7 @@ export const getProviderBalance = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
     await assertAdmin(context);
-    const res = await callProvider({ action: "balance" });
+    const res = await callProvider("thekclaut", { action: "balance" });
     return { balance: Number(res.balance ?? 0), currency: String(res.currency ?? "USD") };
   });
 
@@ -127,7 +118,7 @@ export const getProviderServices = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
     await assertAdmin(context);
-    const res = await callProvider({ action: "services" });
+    const res = await callProvider("thekclaut", { action: "services" });
     return Array.isArray(res) ? res.slice(0, 5000) : [];
   });
 
@@ -142,7 +133,7 @@ export const syncOrderStatus = createServerFn({ method: "POST" })
     const { data: isAdmin } = await context.supabase.rpc("has_role", { _user_id: context.userId, _role: "admin" });
     if (order.user_id !== context.userId && !isAdmin) throw new Error("Forbidden");
     if (!order.provider_order_id) throw new Error("Order not yet submitted to provider");
-    const res = await callProvider({ action: "status", order: order.provider_order_id });
+    const res = await callProvider(String(order.provider ?? "thekclaut"), { action: "status", order: order.provider_order_id });
     await applyStatusUpdate(supabaseAdmin, order, res);
     return res;
   });
@@ -242,7 +233,7 @@ async function fetchAppSettings(supabaseAdmin: any) {
  */
 export async function runCatalogImport(opts: { createNew: boolean }) {
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-  const services = await callProvider({ action: "services" });
+  const services = await callProvider("thekclaut", { action: "services" });
   if (!Array.isArray(services)) throw new Error("Provider did not return a services array");
 
   const { fx, markup } = await fetchAppSettings(supabaseAdmin);
@@ -319,7 +310,7 @@ export const verifyServiceMappings = createServerFn({ method: "POST" })
   .handler(async ({ context }) => {
     await assertAdmin(context);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const services = await callProvider({ action: "services" });
+    const services = await callProvider("thekclaut", { action: "services" });
     if (!Array.isArray(services)) throw new Error("Provider did not return a services array");
     const upstream = new Map<string, any>();
     for (const s of services) upstream.set(String(s.service ?? s.id ?? ""), s);
