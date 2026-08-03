@@ -469,9 +469,10 @@ export const placeProductOrder = createServerFn({ method: "POST" })
     });
     if (error) return { ok: false as const, error: error.message };
 
-    // 2) Submit to provider using the SNAPSHOTTED provider_service_id (never re-looked-up)
+    // 2) Submit to provider using the SNAPSHOTTED provider code + service id (never re-looked-up)
+    const providerCode = String((order as any).provider ?? "thekclaut");
     try {
-      const res = await callProvider({
+      const res = await callProvider(providerCode, {
         action: "add",
         service: (order as any).provider_service_id_snapshot,
         link: (order as any).link,
@@ -481,7 +482,7 @@ export const placeProductOrder = createServerFn({ method: "POST" })
       if (!providerOrderId) throw new Error("Provider did not return an order id");
       await supabaseAdmin.from("orders").update({
         provider_order_id: providerOrderId,
-        provider: "thekclaut",
+        provider: providerCode,
         provider_status: "Pending",
         status: "processing",
         last_synced_at: new Date().toISOString(),
