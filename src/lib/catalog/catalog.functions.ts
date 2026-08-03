@@ -502,7 +502,7 @@ export const placeProductOrder = createServerFn({ method: "POST" })
     }
   });
 
-/** Bulk status check for all processing orders (called by cron and admin button). */
+/** Bulk status check for all processing orders (called by cron and admin button). Grouped per provider. */
 export const checkOrdersStatus = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
@@ -510,14 +510,32 @@ export const checkOrdersStatus = createServerFn({ method: "POST" })
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: orders } = await supabaseAdmin.from("orders").select("*").in("status", ["pending", "processing"]).not("provider_order_id", "is", null).limit(500);
     if (!orders?.length) return { synced: 0, total: 0 };
-    const ids = orders.map((o: any) => o.provider_order_id).join(",");
-    const res: any = await callProvider({ action: "status", orders: ids });
     const { applyStatusUpdate } = await import("@/lib/smm.functions");
-    let synced = 0;
+
+    // Group by the order's own provider so each batch hits the right API.
+    const byProvider = new Map<string, any[]>();
     for (const o of orders as any[]) {
-      const r = res?.[o.provider_order_id];
-      if (!r) continue;
-      try { await applyStatusUpdate(supabaseAdmin, o, r); synced++; } catch { /* skip */ }
+      const code = String(o.provider ?? "thekclaut");
+      const arr = byProvider.get(code) ?? [];
+      arr.push(o);
+      byProvider.set(code, arr);
+    }
+
+    let synced = 0;
+    for (const [code, group] of byProvider) {
+      const ids = group.map((o) => o.provider_order_id).join(",");
+      let res: any;
+      try {
+        res = await callProvider(code, { action: "status", orders: ids });
+      } catch (e) {
+        console.error(`checkOrdersStatus ${code}:`, (e as any)?.message);
+        continue;
+      }
+      for (const o of group) {
+        const r = res?.[o.provider_order_id];
+        if (!r) continue;
+        try { await applyStatusUpdate(supabaseAdmin, o, r); synced++; } catch { /* skip */ }
+      }
     }
     return { synced, total: orders.length };
   });
