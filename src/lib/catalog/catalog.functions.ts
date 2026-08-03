@@ -301,13 +301,16 @@ export const previewProviderPayload = createServerFn({ method: "POST" })
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: p, error } = await supabaseAdmin.from("products").select("*").eq("id", data.productId).single();
     if (error || !p) throw new Error("Product not found");
+    const { loadProvider } = await import("@/lib/providers/provider.server");
+    const prov = await loadProvider(String(p.provider ?? "thekclaut"));
     return {
       product: { id: p.id, display_name: p.display_name, platform: p.platform, category: p.category },
-      endpoint: process.env.SMM_PROVIDER_URL || "https://thekclaut.com/api/v2",
+      provider: prov.code,
+      endpoint: prov.api_url,
       method: "POST",
       contentType: "application/x-www-form-urlencoded",
       payload: {
-        key: "<THEKCLAUT_API_KEY>",
+        key: `<${prov.api_key_env}>`,
         action: "add",
         service: p.provider_service_id,
         link: (data.link ?? "https://example.com/target").trim(),
