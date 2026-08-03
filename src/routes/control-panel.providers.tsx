@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useState } from "react";
-import { listProviders, updateProvider, refreshProviderBalance, syncProviderServices, listProviderServicesFor, importProviderServicesAsProducts } from "@/lib/providers/providers.functions";
+import { listProviders, updateProvider, refreshProviderBalance, syncProviderServices, listProviderServicesFor, importProviderServicesAsProducts, importAllProviderServices } from "@/lib/providers/providers.functions";
 import { Loader2, RefreshCw, Download, Search, AlertTriangle, CheckCircle2 } from "lucide-react";
 
 export const Route = createFileRoute("/control-panel/providers")({
@@ -43,6 +43,7 @@ function ProviderCard({ p, onBrowse, onChanged }: { p: any; onBrowse: () => void
   const upd = useServerFn(updateProvider);
   const refresh = useServerFn(refreshProviderBalance);
   const sync = useServerFn(syncProviderServices);
+  const importAll = useServerFn(importAllProviderServices);
   const qc = useQueryClient();
   const [busy, setBusy] = useState<string | null>(null);
   const [msg, setMsg] = useState<string>("");
