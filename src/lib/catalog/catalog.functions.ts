@@ -181,13 +181,20 @@ export const listProducts = createServerFn({ method: "POST" })
     for (const r of psRows ?? []) psMap.set(`${r.provider}::${r.service_id}`, r);
 
     const { data: settings } = await supabaseAdmin.from("app_settings").select("markup_percent").eq("id", 1).maybeSingle();
-    const markup = Number(settings?.markup_percent ?? 0.2);
+    const defaultMarkup = Number(settings?.markup_percent ?? 0.2);
+    const { data: providerRows } = await supabaseAdmin.from("providers").select("code, markup_percent");
+    const markupByProvider = new Map<string, number>();
+    for (const r of providerRows ?? []) {
+      if ((r as any).markup_percent != null) markupByProvider.set(r.code, Number((r as any).markup_percent));
+    }
     void context;
 
     const enriched = (products ?? []).map((p: any) => {
       const ps = psMap.get(`${p.provider}::${p.provider_service_id}`);
       const cost = ps ? Number(ps.cost_per_1k) : null;
+      const markup = markupByProvider.get(p.provider) ?? defaultMarkup;
       const selling_per_1k = cost != null ? Number((cost * (1 + markup)).toFixed(4)) : null;
+
       return {
         ...p,
         cost_per_1k: cost,
