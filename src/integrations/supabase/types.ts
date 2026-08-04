@@ -742,44 +742,6 @@ export type Database = {
           isSetofReturn: false
         }
       }
-      place_order: {
-        Args: {
-          p_link: string
-          p_quantity: number
-          p_service_id: string
-          p_user_id: string
-        }
-        Returns: {
-          admin_notes: string | null
-          created_at: string
-          error_message: string | null
-          id: string
-          last_synced_at: string | null
-          link: string
-          notes: string | null
-          price: number
-          product_id: string | null
-          provider: string | null
-          provider_cost_ngn: number | null
-          provider_order_id: string | null
-          provider_raw: Json | null
-          provider_service_id_snapshot: string | null
-          provider_status: string | null
-          quantity: number
-          remains: number | null
-          service_id: string
-          start_count: number | null
-          status: Database["public"]["Enums"]["order_status"]
-          updated_at: string
-          user_id: string
-        }
-        SetofOptions: {
-          from: "*"
-          to: "orders"
-          isOneToOne: true
-          isSetofReturn: false
-        }
-      }
       place_product_order: {
         Args: {
           p_link: string
