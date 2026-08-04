@@ -113,14 +113,6 @@ export const getProviderBalance = createServerFn({ method: "GET" })
     return { balance: Number(res.balance ?? 0), currency: String(res.currency ?? "USD") };
   });
 
-/** Admin: list available services on the upstream panel (for mapping). */
-export const getProviderServices = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
-  .handler(async ({ context }) => {
-    await assertAdmin(context);
-    const res = await callProvider("thekclaut", { action: "services" });
-    return Array.isArray(res) ? res.slice(0, 5000) : [];
-  });
 
 /** Force-sync a single order's status from the provider. Owner or admin. */
 export const syncOrderStatus = createServerFn({ method: "POST" })

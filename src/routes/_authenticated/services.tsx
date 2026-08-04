@@ -188,7 +188,7 @@ function NewOrderPage() {
                     <option value="">Select a service…</option>
                     {productsInCategory.map((p) => (
                       <option key={p.id} value={p.id}>
-                        {p.provider_service_id} — {p.display_name} — ₦{Number(p.selling_per_1k ?? 0).toLocaleString(undefined, { minimumFractionDigits: 2 })}/1000
+                        {p.display_name} — ₦{Number(p.selling_per_1k ?? 0).toLocaleString(undefined, { minimumFractionDigits: 2 })}/1000
                       </option>
                     ))}
                   </select>

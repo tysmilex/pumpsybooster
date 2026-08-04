@@ -74,7 +74,7 @@ function OrdersPage() {
                     >
                       <Copy className="h-3 w-3" /> ID: {String(o.id).slice(0, 8)}…
                     </button>
-                    {o.provider_order_id && <span>Provider #{o.provider_order_id}</span>}
+                    
                     {o.provider_status && <span>· {o.provider_status}</span>}
                     {o.remains != null && <span>· Remains: {Number(o.remains).toLocaleString()}</span>}
                     <span>· {new Date(o.created_at).toLocaleString()}</span>
