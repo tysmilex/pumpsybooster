@@ -158,6 +158,48 @@ export type Database = {
         }
         Relationships: []
       }
+      n1_import_stg: {
+        Row: {
+          cancellable: boolean | null
+          category: string | null
+          cost_per_1k: number | null
+          max_order: number | null
+          min_order: number | null
+          name: string | null
+          platform: string | null
+          raw: Json | null
+          refill: boolean | null
+          service_id: string
+          service_type: string | null
+        }
+        Insert: {
+          cancellable?: boolean | null
+          category?: string | null
+          cost_per_1k?: number | null
+          max_order?: number | null
+          min_order?: number | null
+          name?: string | null
+          platform?: string | null
+          raw?: Json | null
+          refill?: boolean | null
+          service_id: string
+          service_type?: string | null
+        }
+        Update: {
+          cancellable?: boolean | null
+          category?: string | null
+          cost_per_1k?: number | null
+          max_order?: number | null
+          min_order?: number | null
+          name?: string | null
+          platform?: string | null
+          raw?: Json | null
+          refill?: boolean | null
+          service_id?: string
+          service_type?: string | null
+        }
+        Relationships: []
+      }
       orders: {
         Row: {
           admin_notes: string | null
