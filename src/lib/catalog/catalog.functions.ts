@@ -35,13 +35,16 @@ function detectPlatform(category: string, name: string): string {
   return "Other";
 }
 
-/** Admin: sync the provider catalog into provider_services (upsert by service_id). */
+/** Admin: sync a provider's catalog into provider_services (upsert by provider,service_id).
+ *  Optionally auto-creates active products for any service that has no product yet. */
 export const syncProviderCatalog = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .handler(async ({ context }) => {
+  .inputValidator((d?: { code?: string; autoCreateProducts?: boolean }) => d ?? {})
+  .handler(async ({ data, context }) => {
     await assertAdmin(context);
+    const code = data.code ?? "thekclaut";
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const services = await callProvider("thekclaut", { action: "services" });
+    const services = await callProvider(code, { action: "services" });
     if (!Array.isArray(services)) throw new Error("Provider did not return an array");
 
     const rows = services.map((s: any) => {
@@ -49,7 +52,7 @@ export const syncProviderCatalog = createServerFn({ method: "POST" })
       const name = String(s.name ?? "").trim() || `Service ${service_id}`;
       const category = String(s.category ?? "").trim();
       return {
-        provider: "thekclaut",
+        provider: code,
         service_id,
         name,
         category: category || null,
@@ -65,6 +68,17 @@ export const syncProviderCatalog = createServerFn({ method: "POST" })
       };
     }).filter((r) => r.service_id);
 
+    // Which service_ids did we already know about before this pull?
+    const knownBefore = new Set<string>();
+    for (let from = 0; ; from += 1000) {
+      const { data: page } = await supabaseAdmin
+        .from("provider_services").select("service_id").eq("provider", code).range(from, from + 999);
+      if (!page?.length) break;
+      for (const r of page) knownBefore.add(String(r.service_id));
+      if (page.length < 1000) break;
+    }
+    const brandNew = rows.filter((r) => !knownBefore.has(r.service_id));
+
     // upsert in chunks
     let upserted = 0;
     for (let i = 0; i < rows.length; i += 500) {
@@ -76,17 +90,57 @@ export const syncProviderCatalog = createServerFn({ method: "POST" })
 
     // Mark stale rows (no longer returned upstream) — do NOT delete so history stays
     const seen = new Set(rows.map((r) => r.service_id));
-    const { data: existing } = await supabaseAdmin.from("provider_services").select("id, service_id, provider").eq("provider", "thekclaut");
     const stale: string[] = [];
-    for (const e of existing ?? []) if (!seen.has(String(e.service_id))) stale.push(e.id);
+    for (const id of knownBefore) if (!seen.has(id)) stale.push(id);
+
+    // Auto-create products for services that have none yet
+    let createdProducts = 0;
+    const byPlatform: Record<string, number> = {};
+    if (data.autoCreateProducts) {
+      const havePid = new Set<string>();
+      for (let from = 0; ; from += 1000) {
+        const { data: page } = await supabaseAdmin
+          .from("products").select("provider_service_id").eq("provider", code).range(from, from + 999);
+        if (!page?.length) break;
+        for (const r of page) havePid.add(String(r.provider_service_id));
+        if (page.length < 1000) break;
+      }
+      const toCreate = rows.filter((r) => !havePid.has(r.service_id)).map((r) => ({
+        provider: code,
+        provider_service_id: r.service_id,
+        platform: r.platform,
+        category: r.category,
+        display_name: r.name,
+        description: null,
+        is_active: true,
+        sort_order: 0,
+      }));
+      for (let i = 0; i < toCreate.length; i += 500) {
+        const chunk = toCreate.slice(i, i + 500);
+        const { error } = await supabaseAdmin.from("products").insert(chunk as any);
+        if (error) throw new Error(error.message);
+        createdProducts += chunk.length;
+        for (const c of chunk) byPlatform[c.platform] = (byPlatform[c.platform] ?? 0) + 1;
+      }
+    }
 
     await supabaseAdmin.from("admin_audit_log").insert({
-      admin_id: context.userId, action: "provider_catalog_sync", entity_type: "provider", entity_id: "thekclaut",
-      details: { upserted, upstream_total: services.length, stale_count: stale.length },
+      admin_id: context.userId, action: "provider_catalog_sync", entity_type: "provider", entity_id: code,
+      details: { upserted, upstream_total: services.length, new_services: brandNew.length, stale_count: stale.length, created_products: createdProducts },
     });
 
-    return { upserted, upstream: services.length, stale: stale.length };
+    return {
+      provider: code,
+      upserted,
+      upstream: services.length,
+      newServices: brandNew.length,
+      knownServices: rows.length - brandNew.length,
+      stale: stale.length,
+      createdProducts,
+      createdByPlatform: byPlatform,
+    };
   });
+
 
 /** Admin: list provider_services (paginated + filtered). */
 export const listProviderServices = createServerFn({ method: "POST" })
