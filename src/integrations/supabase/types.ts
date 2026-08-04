@@ -406,6 +406,7 @@ export type Database = {
           last_error: string | null
           last_error_at: string | null
           low_balance_threshold: number | null
+          markup_percent: number | null
           name: string
           updated_at: string
         }
@@ -422,6 +423,7 @@ export type Database = {
           last_error?: string | null
           last_error_at?: string | null
           low_balance_threshold?: number | null
+          markup_percent?: number | null
           name: string
           updated_at?: string
         }
@@ -438,6 +440,7 @@ export type Database = {
           last_error?: string | null
           last_error_at?: string | null
           low_balance_threshold?: number | null
+          markup_percent?: number | null
           name?: string
           updated_at?: string
         }
