@@ -205,7 +205,12 @@ export const listProducts = createServerFn({ method: "POST" })
         mapping_ok: !!ps,
       };
     });
-    return { products: enriched, markup_percent: markup };
+    return {
+      products: enriched,
+      markup_percent: defaultMarkup,
+      markup_by_provider: Object.fromEntries(markupByProvider),
+    };
+
   });
 
 /** Admin: create a product mapping to a provider_service_id. */
