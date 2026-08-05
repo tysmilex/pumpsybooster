@@ -102,15 +102,9 @@ function ServicesPage() {
         </div>
       </div>
 
-      <div className="bg-slate-900 border border-slate-800 rounded-lg p-3 flex flex-wrap gap-3 items-center">
-        <div className="text-sm text-slate-400">Global markup: <span className="text-emerald-400 font-semibold">{(globalMarkup * 100).toFixed(1)}%</span></div>
-        <input value={markupInput} onChange={(e) => setMarkupInput(e.target.value)}
-          type="number" step="0.1" placeholder="e.g. 20 for 20%"
-          className="w-32 px-2 py-1 bg-slate-950 border border-slate-800 rounded text-sm" />
-        <button disabled={!markupInput || setMarkupMut.isPending}
-          onClick={() => setMarkupMut.mutate(Number(markupInput) / 100)}
-          className="px-3 py-1 bg-slate-100 text-slate-900 rounded text-sm font-medium disabled:opacity-50">Update</button>
+      <ProviderMarkupEditor compact />
 
+      <div className="bg-slate-900 border border-slate-800 rounded-lg p-3 flex flex-wrap gap-3 items-center">
         <div className="flex-1 min-w-[240px] relative">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-500" />
           <input value={search} onChange={(e) => setSearch(e.target.value)}
@@ -118,6 +112,7 @@ function ServicesPage() {
             className="w-full pl-9 pr-3 py-2 bg-slate-950 border border-slate-800 rounded text-sm" />
         </div>
       </div>
+
 
       {previewResult && (
         <div className="bg-slate-900 border border-emerald-800 rounded-lg p-4">
