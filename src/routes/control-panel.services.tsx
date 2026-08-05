@@ -169,7 +169,7 @@ function ServicesPage() {
                         )}
                       </div>
                       <div className="text-[10px] text-slate-500 mt-0.5">
-                        {hasOverride ? "override" : `auto @ ${(globalMarkup * 100).toFixed(0)}%`}
+                        {hasOverride ? "override" : `auto @ ${(pMarkup * 100).toFixed(0)}%`}
                       </div>
                     </td>
                     <td className="px-3 py-2">
