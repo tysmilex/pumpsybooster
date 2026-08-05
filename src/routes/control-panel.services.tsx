@@ -129,7 +129,10 @@ function ServicesPage() {
               {!products.isLoading && filtered.length === 0 && <tr><td colSpan={10} className="p-6 text-center text-slate-500">No products. Click "Import live catalog" to load 291 items.</td></tr>}
               {filtered.map((p: any) => {
                 const cost = Number(p.cost_per_1k ?? 0);
-                const globalPrice = cost * (1 + globalMarkup);
+                const pMarkup = Number(
+                  (products.data as any)?.markup_by_provider?.[p.provider] ?? products.data?.markup_percent ?? 0.2,
+                );
+                const globalPrice = p.selling_per_1k != null ? Number(p.selling_per_1k) : cost * (1 + pMarkup);
                 const effectivePrice = p.price_override_per_1k != null ? Number(p.price_override_per_1k) : globalPrice;
                 const hasOverride = p.price_override_per_1k != null;
                 return (
