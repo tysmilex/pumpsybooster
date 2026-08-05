@@ -2,13 +2,14 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import {
-  listProducts, updateProduct, getMarkup, updateMarkup,
+  listProducts, updateProduct,
   wipeCatalog, importLiveCatalog, previewProviderPayload,
 } from "@/lib/catalog/catalog.functions";
 import { useMemo, useState } from "react";
 import { Loader2, Search, RefreshCw, Trash2, Eye } from "lucide-react";
 import { toast } from "sonner";
 import { ProviderBadge } from "@/components/ProviderBadge";
+import { ProviderMarkupEditor } from "@/components/ProviderMarkupEditor";
 
 export const Route = createFileRoute("/control-panel/services")({
   head: () => ({ meta: [{ title: "Services — Admin" }, { name: "robots", content: "noindex" }] }),
@@ -24,17 +25,13 @@ function ServicesPage() {
   const qc = useQueryClient();
   const listFn = useServerFn(listProducts);
   const updateFn = useServerFn(updateProduct);
-  const markupFn = useServerFn(getMarkup);
-  const setMarkupFn = useServerFn(updateMarkup);
   const wipeFn = useServerFn(wipeCatalog);
   const importFn = useServerFn(importLiveCatalog);
   const previewFn = useServerFn(previewProviderPayload);
 
   const products = useQuery({ queryKey: ["admin-products"], queryFn: () => listFn({ data: { includeInactive: true } }) });
-  const markup = useQuery({ queryKey: ["admin-markup"], queryFn: () => markupFn({}) });
 
   const [search, setSearch] = useState("");
-  const [markupInput, setMarkupInput] = useState("");
   const [previewResult, setPreviewResult] = useState<any>(null);
 
   const filtered = useMemo(() => {
@@ -52,12 +49,6 @@ function ServicesPage() {
   const updateMut = useMutation({
     mutationFn: (args: any) => updateFn({ data: args }),
     onSuccess: () => qc.invalidateQueries({ queryKey: ["admin-products"] }),
-    onError: (e: any) => toast.error(e.message),
-  });
-
-  const setMarkupMut = useMutation({
-    mutationFn: (pct: number) => setMarkupFn({ data: { markup_percent: pct } }),
-    onSuccess: () => { toast.success("Markup updated"); qc.invalidateQueries({ queryKey: ["admin-markup"] }); qc.invalidateQueries({ queryKey: ["admin-products"] }); },
     onError: (e: any) => toast.error(e.message),
   });
 
@@ -83,7 +74,6 @@ function ServicesPage() {
     onError: (e: any) => toast.error(e.message),
   });
 
-  const globalMarkup = markup.data?.markup_percent ?? 0.2;
 
   return (
     <div className="space-y-4">
@@ -102,15 +92,9 @@ function ServicesPage() {
         </div>
       </div>
 
-      <div className="bg-slate-900 border border-slate-800 rounded-lg p-3 flex flex-wrap gap-3 items-center">
-        <div className="text-sm text-slate-400">Global markup: <span className="text-emerald-400 font-semibold">{(globalMarkup * 100).toFixed(1)}%</span></div>
-        <input value={markupInput} onChange={(e) => setMarkupInput(e.target.value)}
-          type="number" step="0.1" placeholder="e.g. 20 for 20%"
-          className="w-32 px-2 py-1 bg-slate-950 border border-slate-800 rounded text-sm" />
-        <button disabled={!markupInput || setMarkupMut.isPending}
-          onClick={() => setMarkupMut.mutate(Number(markupInput) / 100)}
-          className="px-3 py-1 bg-slate-100 text-slate-900 rounded text-sm font-medium disabled:opacity-50">Update</button>
+      <ProviderMarkupEditor compact />
 
+      <div className="bg-slate-900 border border-slate-800 rounded-lg p-3 flex flex-wrap gap-3 items-center">
         <div className="flex-1 min-w-[240px] relative">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-500" />
           <input value={search} onChange={(e) => setSearch(e.target.value)}
@@ -118,6 +102,7 @@ function ServicesPage() {
             className="w-full pl-9 pr-3 py-2 bg-slate-950 border border-slate-800 rounded text-sm" />
         </div>
       </div>
+
 
       {previewResult && (
         <div className="bg-slate-900 border border-emerald-800 rounded-lg p-4">
@@ -144,7 +129,10 @@ function ServicesPage() {
               {!products.isLoading && filtered.length === 0 && <tr><td colSpan={10} className="p-6 text-center text-slate-500">No products. Click "Import live catalog" to load 291 items.</td></tr>}
               {filtered.map((p: any) => {
                 const cost = Number(p.cost_per_1k ?? 0);
-                const globalPrice = cost * (1 + globalMarkup);
+                const pMarkup = Number(
+                  (products.data as any)?.markup_by_provider?.[p.provider] ?? products.data?.markup_percent ?? 0.2,
+                );
+                const globalPrice = p.selling_per_1k != null ? Number(p.selling_per_1k) : cost * (1 + pMarkup);
                 const effectivePrice = p.price_override_per_1k != null ? Number(p.price_override_per_1k) : globalPrice;
                 const hasOverride = p.price_override_per_1k != null;
                 return (
@@ -181,7 +169,7 @@ function ServicesPage() {
                         )}
                       </div>
                       <div className="text-[10px] text-slate-500 mt-0.5">
-                        {hasOverride ? "override" : `auto @ ${(globalMarkup * 100).toFixed(0)}%`}
+                        {hasOverride ? "override" : `auto @ ${(pMarkup * 100).toFixed(0)}%`}
                       </div>
                     </td>
                     <td className="px-3 py-2">

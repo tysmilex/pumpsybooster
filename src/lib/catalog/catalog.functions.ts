@@ -400,24 +400,46 @@ export const deleteProduct = createServerFn({ method: "POST" })
     return { ok: true };
   });
 
-/** Anyone: read current markup. Admin: update it. */
+/** Read markup: default fallback + per-provider rates. Admin: update either. */
 export const getMarkup = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async () => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data } = await supabaseAdmin.from("app_settings").select("markup_percent").eq("id", 1).maybeSingle();
-    return { markup_percent: Number(data?.markup_percent ?? 0.2) };
+    const { data: provs } = await supabaseAdmin
+      .from("providers").select("code, name, markup_percent, is_active").order("code");
+    const fallback = Number(data?.markup_percent ?? 0.2);
+    return {
+      markup_percent: fallback,
+      providers: (provs ?? []).map((p: any) => ({
+        code: p.code,
+        name: p.name,
+        is_active: p.is_active,
+        markup_percent: p.markup_percent != null ? Number(p.markup_percent) : fallback,
+        is_default: p.markup_percent == null,
+      })),
+    };
   });
 
 export const updateMarkup = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: { markup_percent: number }) => {
+  .inputValidator((d: { markup_percent: number; provider?: string }) => {
     if (!Number.isFinite(d.markup_percent) || d.markup_percent < 0 || d.markup_percent > 10) throw new Error("markup_percent must be between 0 and 10");
     return d;
   })
   .handler(async ({ data, context }) => {
     await assertAdmin(context);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    if (data.provider) {
+      const { error } = await supabaseAdmin
+        .from("providers").update({ markup_percent: data.markup_percent } as any).eq("code", data.provider);
+      if (error) throw new Error(error.message);
+      await supabaseAdmin.from("admin_audit_log").insert({
+        admin_id: context.userId, action: "markup_update", entity_type: "provider", entity_id: data.provider,
+        details: { markup_percent: data.markup_percent },
+      });
+      return { ok: true };
+    }
     const { error } = await supabaseAdmin.from("app_settings").upsert({ id: 1, markup_percent: data.markup_percent } as any, { onConflict: "id" });
     if (error) throw new Error(error.message);
     await supabaseAdmin.from("admin_audit_log").insert({
@@ -425,6 +447,7 @@ export const updateMarkup = createServerFn({ method: "POST" })
     });
     return { ok: true };
   });
+
 
 // ---------- Seed products from the uploaded price list ----------
 function normalize(s: string) {
