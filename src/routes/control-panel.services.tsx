@@ -2,13 +2,14 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import {
-  listProducts, updateProduct, getMarkup, updateMarkup,
+  listProducts, updateProduct,
   wipeCatalog, importLiveCatalog, previewProviderPayload,
 } from "@/lib/catalog/catalog.functions";
 import { useMemo, useState } from "react";
 import { Loader2, Search, RefreshCw, Trash2, Eye } from "lucide-react";
 import { toast } from "sonner";
 import { ProviderBadge } from "@/components/ProviderBadge";
+import { ProviderMarkupEditor } from "@/components/ProviderMarkupEditor";
 
 export const Route = createFileRoute("/control-panel/services")({
   head: () => ({ meta: [{ title: "Services — Admin" }, { name: "robots", content: "noindex" }] }),
@@ -24,17 +25,13 @@ function ServicesPage() {
   const qc = useQueryClient();
   const listFn = useServerFn(listProducts);
   const updateFn = useServerFn(updateProduct);
-  const markupFn = useServerFn(getMarkup);
-  const setMarkupFn = useServerFn(updateMarkup);
   const wipeFn = useServerFn(wipeCatalog);
   const importFn = useServerFn(importLiveCatalog);
   const previewFn = useServerFn(previewProviderPayload);
 
   const products = useQuery({ queryKey: ["admin-products"], queryFn: () => listFn({ data: { includeInactive: true } }) });
-  const markup = useQuery({ queryKey: ["admin-markup"], queryFn: () => markupFn({}) });
 
   const [search, setSearch] = useState("");
-  const [markupInput, setMarkupInput] = useState("");
   const [previewResult, setPreviewResult] = useState<any>(null);
 
   const filtered = useMemo(() => {
@@ -52,12 +49,6 @@ function ServicesPage() {
   const updateMut = useMutation({
     mutationFn: (args: any) => updateFn({ data: args }),
     onSuccess: () => qc.invalidateQueries({ queryKey: ["admin-products"] }),
-    onError: (e: any) => toast.error(e.message),
-  });
-
-  const setMarkupMut = useMutation({
-    mutationFn: (pct: number) => setMarkupFn({ data: { markup_percent: pct } }),
-    onSuccess: () => { toast.success("Markup updated"); qc.invalidateQueries({ queryKey: ["admin-markup"] }); qc.invalidateQueries({ queryKey: ["admin-products"] }); },
     onError: (e: any) => toast.error(e.message),
   });
 
@@ -83,7 +74,6 @@ function ServicesPage() {
     onError: (e: any) => toast.error(e.message),
   });
 
-  const globalMarkup = markup.data?.markup_percent ?? 0.2;
 
   return (
     <div className="space-y-4">

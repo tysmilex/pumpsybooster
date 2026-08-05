@@ -7,10 +7,11 @@ import { Loader2, RefreshCw, Search, Plus, Trash2, AlertTriangle, Sparkles, Down
 import {
   listProviderServices, listProducts,
   createProduct, updateProduct, deleteProduct,
-  getMarkup, updateMarkup, seedProductsFromPriceList,
+  seedProductsFromPriceList,
 } from "@/lib/catalog/catalog.functions";
 import { syncProviderServices, importProviderServicesAsProducts, listProviders } from "@/lib/providers/providers.functions";
 import { ProviderBadge } from "@/components/ProviderBadge";
+import { ProviderMarkupEditor } from "@/components/ProviderMarkupEditor";
 
 export const Route = createFileRoute("/control-panel/catalog")({
   head: () => ({ meta: [{ title: "Catalog — Admin" }, { name: "robots", content: "noindex" }] }),
