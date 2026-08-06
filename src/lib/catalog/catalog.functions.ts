@@ -182,10 +182,15 @@ export const listProducts = createServerFn({ method: "POST" })
 
     const { data: settings } = await supabaseAdmin.from("app_settings").select("markup_percent").eq("id", 1).maybeSingle();
     const defaultMarkup = Number(settings?.markup_percent ?? 0.2);
-    const { data: providerRows } = await supabaseAdmin.from("providers").select("code, markup_percent");
+    const { data: providerRows } = await supabaseAdmin.from("providers").select("code, markup_percent, currency, fx_rate_to_ngn");
     const markupByProvider = new Map<string, number>();
+    const fxByProvider = new Map<string, { currency: string; fx: number }>();
     for (const r of providerRows ?? []) {
       if ((r as any).markup_percent != null) markupByProvider.set(r.code, Number((r as any).markup_percent));
+      fxByProvider.set(r.code, {
+        currency: String((r as any).currency ?? "NGN").toUpperCase(),
+        fx: Number((r as any).fx_rate_to_ngn ?? 1),
+      });
     }
     void context;
 
@@ -193,11 +198,18 @@ export const listProducts = createServerFn({ method: "POST" })
       const ps = psMap.get(`${p.provider}::${p.provider_service_id}`);
       const cost = ps ? Number(ps.cost_per_1k) : null;
       const markup = markupByProvider.get(p.provider) ?? defaultMarkup;
-      const selling_per_1k = cost != null ? Number((cost * (1 + markup)).toFixed(4)) : null;
+      const fxCfg = fxByProvider.get(p.provider) ?? { currency: "NGN", fx: 1 };
+      // Mirrors place_product_order exactly: convert provider currency -> NGN, then apply markup.
+      const costNgn = cost != null ? (fxCfg.currency === "NGN" ? cost : cost * fxCfg.fx) : null;
+      const computed = costNgn != null ? Number((costNgn * (1 + markup)).toFixed(4)) : null;
+      const selling_per_1k = p.price_override_per_1k != null ? Number(p.price_override_per_1k) : computed;
 
       return {
         ...p,
         cost_per_1k: cost,
+        cost_per_1k_ngn: costNgn,
+        provider_currency: fxCfg.currency,
+        provider_fx_rate_to_ngn: fxCfg.fx,
         selling_per_1k,
         min_order: ps?.min_order ?? null,
         max_order: ps?.max_order ?? null,
@@ -407,7 +419,7 @@ export const getMarkup = createServerFn({ method: "GET" })
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data } = await supabaseAdmin.from("app_settings").select("markup_percent").eq("id", 1).maybeSingle();
     const { data: provs } = await supabaseAdmin
-      .from("providers").select("code, name, markup_percent, is_active").order("code");
+      .from("providers").select("code, name, markup_percent, is_active, currency, fx_rate_to_ngn").order("code");
     const fallback = Number(data?.markup_percent ?? 0.2);
     return {
       markup_percent: fallback,
@@ -417,26 +429,33 @@ export const getMarkup = createServerFn({ method: "GET" })
         is_active: p.is_active,
         markup_percent: p.markup_percent != null ? Number(p.markup_percent) : fallback,
         is_default: p.markup_percent == null,
+        currency: String(p.currency ?? "NGN").toUpperCase(),
+        fx_rate_to_ngn: Number(p.fx_rate_to_ngn ?? 1),
       })),
     };
   });
 
 export const updateMarkup = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: { markup_percent: number; provider?: string }) => {
+  .inputValidator((d: { markup_percent: number; provider?: string; fx_rate_to_ngn?: number }) => {
     if (!Number.isFinite(d.markup_percent) || d.markup_percent < 0 || d.markup_percent > 10) throw new Error("markup_percent must be between 0 and 10");
+    if (d.fx_rate_to_ngn != null && (!Number.isFinite(d.fx_rate_to_ngn) || d.fx_rate_to_ngn <= 0 || d.fx_rate_to_ngn > 100000)) {
+      throw new Error("fx_rate_to_ngn must be a positive number");
+    }
     return d;
   })
   .handler(async ({ data, context }) => {
     await assertAdmin(context);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     if (data.provider) {
+      const patch: Record<string, any> = { markup_percent: data.markup_percent };
+      if (data.fx_rate_to_ngn != null) patch.fx_rate_to_ngn = data.fx_rate_to_ngn;
       const { error } = await supabaseAdmin
-        .from("providers").update({ markup_percent: data.markup_percent } as any).eq("code", data.provider);
+        .from("providers").update(patch as any).eq("code", data.provider);
       if (error) throw new Error(error.message);
       await supabaseAdmin.from("admin_audit_log").insert({
         admin_id: context.userId, action: "markup_update", entity_type: "provider", entity_id: data.provider,
-        details: { markup_percent: data.markup_percent },
+        details: patch,
       });
       return { ok: true };
     }
