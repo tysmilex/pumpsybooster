@@ -47,6 +47,7 @@ import { Route as ApiPublicHooksSyncProviderCatalogRouteImport } from './routes/
 import { Route as ApiPublicHooksSyncProviderBalancesRouteImport } from './routes/api/public/hooks/sync-provider-balances'
 import { Route as ApiPublicHooksSyncOrdersRouteImport } from './routes/api/public/hooks/sync-orders'
 import { Route as ApiPublicHooksPaystackRouteImport } from './routes/api/public/hooks/paystack'
+import { Route as ApiPublicHooksCleanProductNamesRouteImport } from './routes/api/public/hooks/clean-product-names'
 
 const McpRoute = McpRouteImport.update({
   id: '/mcp',
@@ -246,6 +247,12 @@ const ApiPublicHooksPaystackRoute = ApiPublicHooksPaystackRouteImport.update({
   path: '/api/public/hooks/paystack',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicHooksCleanProductNamesRoute =
+  ApiPublicHooksCleanProductNamesRouteImport.update({
+    id: '/api/public/hooks/clean-product-names',
+    path: '/api/public/hooks/clean-product-names',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -280,6 +287,7 @@ export interface FileRoutesByFullPath {
   '/control-panel/settings': typeof ControlPanelSettingsRoute
   '/control-panel/': typeof ControlPanelIndexRoute
   '/.mcp/invoke-tool/$tool': typeof Char91DotmcpChar93InvokeToolToolRoute
+  '/api/public/hooks/clean-product-names': typeof ApiPublicHooksCleanProductNamesRoute
   '/api/public/hooks/paystack': typeof ApiPublicHooksPaystackRoute
   '/api/public/hooks/sync-orders': typeof ApiPublicHooksSyncOrdersRoute
   '/api/public/hooks/sync-provider-balances': typeof ApiPublicHooksSyncProviderBalancesRoute
@@ -318,6 +326,7 @@ export interface FileRoutesByTo {
   '/control-panel/settings': typeof ControlPanelSettingsRoute
   '/control-panel': typeof ControlPanelIndexRoute
   '/.mcp/invoke-tool/$tool': typeof Char91DotmcpChar93InvokeToolToolRoute
+  '/api/public/hooks/clean-product-names': typeof ApiPublicHooksCleanProductNamesRoute
   '/api/public/hooks/paystack': typeof ApiPublicHooksPaystackRoute
   '/api/public/hooks/sync-orders': typeof ApiPublicHooksSyncOrdersRoute
   '/api/public/hooks/sync-provider-balances': typeof ApiPublicHooksSyncProviderBalancesRoute
@@ -359,6 +368,7 @@ export interface FileRoutesById {
   '/control-panel/settings': typeof ControlPanelSettingsRoute
   '/control-panel/': typeof ControlPanelIndexRoute
   '/.mcp/invoke-tool/$tool': typeof Char91DotmcpChar93InvokeToolToolRoute
+  '/api/public/hooks/clean-product-names': typeof ApiPublicHooksCleanProductNamesRoute
   '/api/public/hooks/paystack': typeof ApiPublicHooksPaystackRoute
   '/api/public/hooks/sync-orders': typeof ApiPublicHooksSyncOrdersRoute
   '/api/public/hooks/sync-provider-balances': typeof ApiPublicHooksSyncProviderBalancesRoute
@@ -400,6 +410,7 @@ export interface FileRouteTypes {
     | '/control-panel/settings'
     | '/control-panel/'
     | '/.mcp/invoke-tool/$tool'
+    | '/api/public/hooks/clean-product-names'
     | '/api/public/hooks/paystack'
     | '/api/public/hooks/sync-orders'
     | '/api/public/hooks/sync-provider-balances'
@@ -438,6 +449,7 @@ export interface FileRouteTypes {
     | '/control-panel/settings'
     | '/control-panel'
     | '/.mcp/invoke-tool/$tool'
+    | '/api/public/hooks/clean-product-names'
     | '/api/public/hooks/paystack'
     | '/api/public/hooks/sync-orders'
     | '/api/public/hooks/sync-provider-balances'
@@ -478,6 +490,7 @@ export interface FileRouteTypes {
     | '/control-panel/settings'
     | '/control-panel/'
     | '/.mcp/invoke-tool/$tool'
+    | '/api/public/hooks/clean-product-names'
     | '/api/public/hooks/paystack'
     | '/api/public/hooks/sync-orders'
     | '/api/public/hooks/sync-provider-balances'
@@ -494,6 +507,7 @@ export interface RootRouteChildren {
   Char91DotmcpChar93ListToolsRoute: typeof Char91DotmcpChar93ListToolsRoute
   Char91DotwellKnownChar93OauthProtectedResourceRoute: typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   Char91DotmcpChar93InvokeToolToolRoute: typeof Char91DotmcpChar93InvokeToolToolRoute
+  ApiPublicHooksCleanProductNamesRoute: typeof ApiPublicHooksCleanProductNamesRoute
   ApiPublicHooksPaystackRoute: typeof ApiPublicHooksPaystackRoute
   ApiPublicHooksSyncOrdersRoute: typeof ApiPublicHooksSyncOrdersRoute
   ApiPublicHooksSyncProviderBalancesRoute: typeof ApiPublicHooksSyncProviderBalancesRoute
@@ -769,6 +783,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicHooksPaystackRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/hooks/clean-product-names': {
+      id: '/api/public/hooks/clean-product-names'
+      path: '/api/public/hooks/clean-product-names'
+      fullPath: '/api/public/hooks/clean-product-names'
+      preLoaderRoute: typeof ApiPublicHooksCleanProductNamesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -851,6 +872,7 @@ const rootRouteChildren: RootRouteChildren = {
   Char91DotwellKnownChar93OauthProtectedResourceRoute:
     Char91DotwellKnownChar93OauthProtectedResourceRoute,
   Char91DotmcpChar93InvokeToolToolRoute: Char91DotmcpChar93InvokeToolToolRoute,
+  ApiPublicHooksCleanProductNamesRoute: ApiPublicHooksCleanProductNamesRoute,
   ApiPublicHooksPaystackRoute: ApiPublicHooksPaystackRoute,
   ApiPublicHooksSyncOrdersRoute: ApiPublicHooksSyncOrdersRoute,
   ApiPublicHooksSyncProviderBalancesRoute:
