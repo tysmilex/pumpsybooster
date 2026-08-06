@@ -401,6 +401,8 @@ export type Database = {
           balance_updated_at: string | null
           code: string
           created_at: string
+          currency: string
+          fx_rate_to_ngn: number
           id: string
           is_active: boolean
           last_error: string | null
@@ -418,6 +420,8 @@ export type Database = {
           balance_updated_at?: string | null
           code: string
           created_at?: string
+          currency?: string
+          fx_rate_to_ngn?: number
           id?: string
           is_active?: boolean
           last_error?: string | null
@@ -435,6 +439,8 @@ export type Database = {
           balance_updated_at?: string | null
           code?: string
           created_at?: string
+          currency?: string
+          fx_rate_to_ngn?: number
           id?: string
           is_active?: boolean
           last_error?: string | null
