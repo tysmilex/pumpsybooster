@@ -104,13 +104,43 @@ export const submitOrderToProvider = createServerFn({ method: "POST" })
     throw new Error(errMsg);
   });
 
-/** Admin: get the upstream account balance (so you know when to top up SMMStone). */
+/** Admin: upstream account balance for EVERY active provider (so you know when to top up). */
 export const getProviderBalance = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
     await assertAdmin(context);
-    const res = await callProvider("thekclaut", { action: "balance" });
-    return { balance: Number(res.balance ?? 0), currency: String(res.currency ?? "USD") };
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: provs } = await supabaseAdmin
+      .from("providers").select("code, name, currency, fx_rate_to_ngn, low_balance_threshold").eq("is_active", true).order("code");
+
+    const providers = await Promise.all((provs ?? []).map(async (p: any) => {
+      try {
+        const res = await callProvider(p.code, { action: "balance" });
+        const balance = Number(res.balance ?? 0);
+        const currency = String(res.currency ?? p.currency ?? "NGN");
+        const fx = Number(p.fx_rate_to_ngn ?? 1);
+        const balance_ngn = currency.toUpperCase() === "NGN" ? balance : balance * fx;
+        await supabaseAdmin.from("providers").update({
+          balance, balance_currency: currency, balance_updated_at: new Date().toISOString(),
+          last_error: null, last_error_at: null,
+        }).eq("code", p.code);
+        return {
+          code: p.code, name: p.name, balance, currency, balance_ngn,
+          low: p.low_balance_threshold != null && balance < Number(p.low_balance_threshold),
+          error: null as string | null,
+        };
+      } catch (e: any) {
+        return { code: p.code, name: p.name, balance: null, currency: p.currency, balance_ngn: null, low: false, error: String(e?.message ?? e) };
+      }
+    }));
+
+    const first = providers[0];
+    return {
+      providers,
+      // legacy shape kept so existing widgets keep working
+      balance: first?.balance ?? 0,
+      currency: first?.currency ?? "NGN",
+    };
   });
 
 
