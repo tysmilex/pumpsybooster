@@ -509,8 +509,9 @@ function ProviderTab() {
   async function runImport() {
     setImporting(true);
     try {
-      const r: any = await importFn();
-      toast.success(`Catalog imported: +${r.created} new, ${r.updated} updated${r.priceChanged ? `, ${r.priceChanged} price changes` : ""}${r.stale ? `, ${r.stale} stale` : ""}`);
+      const r: any = await importFn({ data: { all: true } });
+      const list: any[] = r.all ? r.results : [r];
+      toast.success(list.map((x) => x.error ? `${x.provider}: ${x.error}` : `${x.provider}: +${x.created} new, ${x.updated} updated`).join(" | "));
       qc.invalidateQueries({ queryKey: ["admin-services"] });
       qc.invalidateQueries({ queryKey: ["services"] });
     } catch (e: any) { toast.error(e.message); }
@@ -521,7 +522,7 @@ function ProviderTab() {
     setVerifying(true);
     setVerifyResult(null);
     try {
-      const r: any = await verifyFn();
+      const r: any = await verifyFn({ data: {} });
       setVerifyResult(r);
       toast.success(`Checked ${r.totalMapped} mappings: ${r.valid} OK, ${r.stale.length} stale, ${r.drift.length} price drift`);
     } catch (e: any) { toast.error(e.message); }
@@ -531,17 +532,32 @@ function ProviderTab() {
   return (
     <div className="space-y-4">
       <div className="rounded-3xl bg-card border border-border p-6">
-        <div className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Provider</div>
-        <div className="text-xl font-black mt-1">thekclaut.com</div>
-        <div className="mt-4">
-          <div className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Upstream Balance</div>
-          {isLoading ? <Loader2 className="h-5 w-5 animate-spin mt-2" /> : error ? (
-            <div className="text-sm text-red-600 mt-1">{(error as any).message}</div>
-          ) : (
-            <div className="text-3xl font-black text-[#ff6b35] mt-1">${data?.balance.toFixed(2)} <span className="text-sm text-muted-foreground">{data?.currency}</span></div>
-          )}
-          <button onClick={() => refetch()} className="mt-3 text-sm text-[#ff6b35] font-semibold inline-flex items-center gap-1"><RefreshCw className="h-3 w-3" /> Refresh</button>
-        </div>
+        <div className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Upstream balances</div>
+        {isLoading ? <Loader2 className="h-5 w-5 animate-spin mt-2" /> : error ? (
+          <div className="text-sm text-red-600 mt-1">{(error as any).message}</div>
+        ) : (
+          <div className="mt-3 grid gap-3 sm:grid-cols-2">
+            {(data?.providers ?? []).map((p: any) => (
+              <div key={p.code} className="rounded-2xl border border-border p-4">
+                <div className="font-black">{p.name} <code className="text-xs text-muted-foreground">{p.code}</code></div>
+                {p.error ? (
+                  <div className="text-sm text-red-600 mt-1">{p.error}</div>
+                ) : (
+                  <>
+                    <div className={`text-2xl font-black mt-1 ${p.low ? "text-red-600" : "text-[#ff6b35]"}`}>
+                      {Number(p.balance).toFixed(2)} <span className="text-sm text-muted-foreground">{p.currency}</span>
+                    </div>
+                    {p.currency !== "NGN" && (
+                      <div className="text-xs text-muted-foreground">≈ ₦{Number(p.balance_ngn ?? 0).toLocaleString(undefined, { maximumFractionDigits: 0 })}</div>
+                    )}
+                    {p.low && <div className="text-xs font-bold text-red-600 mt-1">Low balance</div>}
+                  </>
+                )}
+              </div>
+            ))}
+          </div>
+        )}
+        <button onClick={() => refetch()} className="mt-3 text-sm text-[#ff6b35] font-semibold inline-flex items-center gap-1"><RefreshCw className="h-3 w-3" /> Refresh</button>
       </div>
 
       <div className="rounded-3xl bg-card border border-border p-6">
@@ -552,7 +568,7 @@ function ProviderTab() {
         <div className="mt-4 flex flex-wrap gap-2">
           <button onClick={runImport} disabled={importing} className="btn-primary inline-flex items-center gap-2 disabled:opacity-60">
             {importing ? <Loader2 className="h-4 w-4 animate-spin" /> : <RefreshCw className="h-4 w-4" />}
-            Import catalog from thekclaut
+            Import catalog (all providers)
           </button>
           <button onClick={runVerify} disabled={verifying} className="inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-border font-bold text-sm hover:border-[#ff6b35] hover:text-[#ff6b35] disabled:opacity-60">
             {verifying ? <Loader2 className="h-4 w-4 animate-spin" /> : <Check className="h-4 w-4" />}
