@@ -253,17 +253,27 @@ async function fetchAppSettings(supabaseAdmin: any) {
  * - provider_price_usd is ALWAYS refreshed so we can spot drift.
  * Returns a summary.
  */
-export async function runCatalogImport(opts: { createNew: boolean }) {
+export async function runCatalogImport(opts: { createNew: boolean; code?: string }) {
+  const code = opts.code ?? "thekclaut";
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-  const services = await callProvider("thekclaut", { action: "services" });
+  const { cleanProductName } = await import("@/lib/catalog/clean-name");
+  const services = await callProvider(code, { action: "services" });
   if (!Array.isArray(services)) throw new Error("Provider did not return a services array");
 
-  const { fx, markup } = await fetchAppSettings(supabaseAdmin);
+  // Currency + markup come from the provider's own row.
+  const { data: prov } = await supabaseAdmin
+    .from("providers").select("currency, fx_rate_to_ngn, markup_percent").eq("code", code).maybeSingle();
+  const currency = String((prov as any)?.currency ?? "NGN").toUpperCase();
+  const fxToNgn = Number((prov as any)?.fx_rate_to_ngn ?? 1);
+  const { markup: defaultMultiplier } = await fetchAppSettings(supabaseAdmin);
+  const multiplier = (prov as any)?.markup_percent != null
+    ? 1 + Number((prov as any).markup_percent)
+    : defaultMultiplier;
 
   const { data: existing } = await supabaseAdmin
     .from("services")
     .select("id, provider, provider_service_id, price_is_manual, price_per_unit, min_quantity, max_quantity, is_active")
-    .eq("provider", "thekclaut");
+    .eq("provider", code);
   const byId = new Map<string, any>();
   for (const s of existing ?? []) byId.set(String(s.provider_service_id), s);
 
@@ -275,16 +285,15 @@ export async function runCatalogImport(opts: { createNew: boolean }) {
     if (!pid) continue;
     seenIds.add(pid);
 
-    const providerName = String(svc.name ?? "").trim() || `Service ${pid}`;
+    const rawName = String(svc.name ?? "").trim() || `Service ${pid}`;
+    const providerName = cleanProductName(rawName);
     const category = String(svc.category ?? "").trim();
-    const rateNgnPer1000 = Number(svc.rate ?? 0); // thekclaut returns NGN per 1000
+    const rate = Number(svc.rate ?? 0); // per 1000, in the provider's own currency
+    const costPer1kNgn = currency === "NGN" ? rate : rate * fxToNgn;
     const minQ = Math.max(1, Number(svc.min ?? 1));
     const maxQ = Math.max(minQ, Number(svc.max ?? 100000));
-    const providerPriceUsd = rateNgnPer1000; // stored as raw provider rate (NGN/1000) for drift detection
-    // Selling NGN per unit = (rateNgnPer1000 / 1000) * markup_multiplier  (markup_multiplier = 1 + markup%)
-    const ngnPerUnit = +(rateNgnPer1000 / 1000 * markup).toFixed(4);
-    const platform = detectPlatform(category, providerName);
-    void fx; // fx not used for NGN provider; kept in app_settings for schema compatibility
+    const ngnPerUnit = +(costPer1kNgn / 1000 * multiplier).toFixed(4);
+    const platform = detectPlatform(category, rawName);
 
     const row = byId.get(pid);
     if (!row) {
@@ -292,14 +301,14 @@ export async function runCatalogImport(opts: { createNew: boolean }) {
       const { error } = await supabaseAdmin.from("services").insert({
         platform, name: providerName, description: category || null, category: category || null,
         price_per_unit: ngnPerUnit, min_quantity: minQ, max_quantity: maxQ,
-        provider: "thekclaut", provider_service_id: pid, provider_price_usd: providerPriceUsd,
+        provider: code, provider_service_id: pid, provider_price_usd: rate,
         price_is_manual: false, is_active: false, // requires admin to enable
       });
       if (!error) created++;
       continue;
     }
 
-    const patch: Record<string, any> = { provider_price_usd: providerPriceUsd };
+    const patch: Record<string, any> = { provider_price_usd: rate };
     if (!row.price_is_manual) {
       if (Number(row.price_per_unit) !== ngnPerUnit) { patch.price_per_unit = ngnPerUnit; priceChanged++; }
       patch.min_quantity = minQ;
@@ -315,24 +324,43 @@ export async function runCatalogImport(opts: { createNew: boolean }) {
   const staleIds: string[] = [];
   for (const [pid, row] of byId.entries()) if (!seenIds.has(pid)) staleIds.push(row.id);
 
-  return { totalUpstream: services.length, created, updated, priceChanged, skippedManual, stale: staleIds.length, staleIds };
+  return { provider: code, totalUpstream: services.length, created, updated, priceChanged, skippedManual, stale: staleIds.length, staleIds };
+}
+
+/** Run the catalog import for every active provider. */
+export async function runCatalogImportAllProviders(opts: { createNew: boolean }) {
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  const { data: provs } = await supabaseAdmin.from("providers").select("code").eq("is_active", true).order("code");
+  const results: any[] = [];
+  for (const p of provs ?? []) {
+    try {
+      results.push(await runCatalogImport({ ...opts, code: p.code as string }));
+    } catch (e: any) {
+      results.push({ provider: p.code, error: String(e?.message ?? e) });
+    }
+  }
+  return results;
 }
 
 /** Admin: import provider catalog into the DB (creates new rows as hidden, refreshes prices). */
 export const importProviderCatalog = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .handler(async ({ context }) => {
+  .inputValidator((d?: { code?: string; all?: boolean }) => d ?? {})
+  .handler(async ({ data, context }) => {
     await assertAdmin(context);
-    return runCatalogImport({ createNew: true });
+    if (data.all) return { all: true, results: await runCatalogImportAllProviders({ createNew: true }) };
+    return runCatalogImport({ createNew: true, code: data.code });
   });
 
 /** Admin: verify that every mapped provider_service_id still exists upstream and prices match. */
 export const verifyServiceMappings = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .handler(async ({ context }) => {
+  .inputValidator((d?: { code?: string }) => d ?? {})
+  .handler(async ({ data, context }) => {
     await assertAdmin(context);
+    const code = data.code ?? "thekclaut";
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const services = await callProvider("thekclaut", { action: "services" });
+    const services = await callProvider(code, { action: "services" });
     if (!Array.isArray(services)) throw new Error("Provider did not return a services array");
     const upstream = new Map<string, any>();
     for (const s of services) upstream.set(String(s.service ?? s.id ?? ""), s);
@@ -340,6 +368,7 @@ export const verifyServiceMappings = createServerFn({ method: "POST" })
     const { data: mapped } = await supabaseAdmin
       .from("services")
       .select("id, platform, name, provider_service_id, provider, provider_price_usd, is_active")
+      .eq("provider", code)
       .not("provider_service_id", "is", null);
 
     const valid: any[] = [], stale: any[] = [], drift: any[] = [];
@@ -354,5 +383,5 @@ export const verifyServiceMappings = createServerFn({ method: "POST" })
         valid.push(row);
       }
     }
-    return { totalMapped: (mapped ?? []).length, valid: valid.length, stale, drift };
+    return { provider: code, totalMapped: (mapped ?? []).length, valid: valid.length, stale, drift };
   });
