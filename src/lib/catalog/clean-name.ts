@@ -73,6 +73,7 @@ const KEEP_PATTERNS: RegExp[] = [
   /\b(hq|high quality|real|active|premium|organic)\b/i,
   /\d+\s*(day|days|hour|hours|min|mins|minute|minutes)\b/i,
   /life\s*time|lifetime/i,
+  /^(sad|love|haha|wow|angry|care|like|male|female)$/i,
 ];
 
 function titleAttr(seg: string): string {
