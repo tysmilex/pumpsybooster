@@ -642,6 +642,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      _fx_test: { Args: never; Returns: number }
       admin_adjust_wallet: {
         Args: {
           p_admin_id: string
