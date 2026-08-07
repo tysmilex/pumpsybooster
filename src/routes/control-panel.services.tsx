@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import {
-  listProducts, updateProduct,
+  listProductsAdmin, updateProduct,
   wipeCatalog, importLiveCatalog, previewProviderPayload,
 } from "@/lib/catalog/catalog.functions";
 import { useMemo, useState } from "react";
@@ -23,7 +23,7 @@ const REFILL_OPTIONS = [
 
 function ServicesPage() {
   const qc = useQueryClient();
-  const listFn = useServerFn(listProducts);
+  const listFn = useServerFn(listProductsAdmin);
   const updateFn = useServerFn(updateProduct);
   const wipeFn = useServerFn(wipeCatalog);
   const importFn = useServerFn(importLiveCatalog);

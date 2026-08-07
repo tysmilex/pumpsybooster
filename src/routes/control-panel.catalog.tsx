@@ -5,7 +5,7 @@ import { useMemo, useState } from "react";
 import { toast } from "sonner";
 import { Loader2, RefreshCw, Search, Plus, Trash2, AlertTriangle, Sparkles, Download } from "lucide-react";
 import {
-  listProviderServices, listProducts,
+  listProviderServices, listProductsAdmin,
   createProduct, updateProduct, deleteProduct,
   seedProductsFromPriceList,
 } from "@/lib/catalog/catalog.functions";
@@ -151,7 +151,7 @@ function ProviderServicesTab() {
 
 /* ---------------- Products tab ---------------- */
 function ProductsTab() {
-  const list = useServerFn(listProducts);
+  const list = useServerFn(listProductsAdmin);
   const del = useServerFn(deleteProduct);
   const upd = useServerFn(updateProduct);
   const seed = useServerFn(seedProductsFromPriceList);
