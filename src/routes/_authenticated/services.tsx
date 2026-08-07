@@ -209,6 +209,91 @@ function NewOrderPage() {
   );
 }
 
+function fmtPrice(p: Product) {
+  return `₦${Number(p.selling_per_1k ?? 0).toLocaleString(undefined, { minimumFractionDigits: 2 })}/1000`;
+}
+
+function ServicePicker({
+  products, value, onChange,
+}: { products: Product[]; value: string; onChange: (id: string) => void }) {
+  const [open, setOpen] = useState(false);
+  const [q, setQ] = useState("");
+  const wrapRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  const selected = products.find((p) => p.id === value) ?? null;
+
+  const filtered = useMemo(() => {
+    const s = q.trim().toLowerCase();
+    if (!s) return products;
+    return products.filter((p) => p.display_name.toLowerCase().includes(s));
+  }, [products, q]);
+
+  useEffect(() => {
+    if (!open) return;
+    inputRef.current?.focus();
+    const onDoc = (e: MouseEvent) => {
+      if (wrapRef.current && !wrapRef.current.contains(e.target as Node)) setOpen(false);
+    };
+    document.addEventListener("mousedown", onDoc);
+    return () => document.removeEventListener("mousedown", onDoc);
+  }, [open]);
+
+  function select(id: string) {
+    onChange(id);
+    setOpen(false);
+    setQ("");
+  }
+
+  return (
+    <div className="relative" ref={wrapRef} onKeyDown={(e) => { if (e.key === "Escape") setOpen(false); }}>
+      <button type="button" aria-haspopup="listbox" aria-expanded={open}
+        onClick={() => setOpen((o) => !o)}
+        className="w-full px-4 py-3 rounded-xl border border-input bg-background text-left flex items-center justify-between gap-3 focus:outline-none focus:ring-2 focus:ring-[#ff6b35]">
+        <span className={`truncate text-sm ${selected ? "" : "text-muted-foreground"}`}>
+          {selected ? `${selected.display_name} — ${fmtPrice(selected)}` : "Select a service…"}
+        </span>
+        <ChevronDown className={`h-4 w-4 shrink-0 text-muted-foreground transition ${open ? "rotate-180" : ""}`} />
+      </button>
+
+      {open && (
+        <div className="absolute z-30 mt-2 w-full rounded-xl border border-input bg-background shadow-xl overflow-hidden">
+          <div className="p-2 border-b border-border">
+            <div className="relative">
+              <Search className="h-4 w-4 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
+              <input ref={inputRef} value={q} onChange={(e) => setQ(e.target.value)}
+                placeholder="Search service"
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" && filtered[0]) { e.preventDefault(); select(filtered[0].id); }
+                }}
+                className="w-full pl-9 pr-3 py-2.5 rounded-lg border border-input bg-background text-sm focus:outline-none focus:ring-2 focus:ring-[#ff6b35]" />
+            </div>
+          </div>
+          <ul role="listbox" className="max-h-72 overflow-y-auto">
+            {filtered.length === 0 ? (
+              <li className="px-4 py-3 text-sm text-muted-foreground">No services match your search.</li>
+            ) : filtered.map((p) => {
+              const active = p.id === value;
+              return (
+                <li key={p.id} role="option" aria-selected={active}>
+                  <button type="button" onClick={() => select(p.id)}
+                    className={`w-full text-left px-4 py-2.5 text-sm flex items-center justify-between gap-3 transition ${
+                      active ? "bg-[#ff6b35]/10 text-[#ff5722] font-semibold" : "hover:bg-muted"
+                    }`}>
+                    <span className="min-w-0 truncate">{p.display_name}</span>
+                    <span className="shrink-0 text-xs font-semibold text-muted-foreground">{fmtPrice(p)}</span>
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      )}
+    </div>
+  );
+}
+
+
 function ProductDescription({ product }: { product: Product }) {
   const refill = product.refill_status?.trim();
   const isNoRefill = refill && /no.?refill/i.test(refill);
