@@ -133,7 +133,7 @@ function NewOrderPage() {
         ) : (
           <>
             {/* 1. Platform quick filters */}
-            <div className="flex gap-2 overflow-x-auto scrollbar-hide pb-1">
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2">
               {platforms.map((p) => {
                 const active = platformFilter === p;
                 return (
@@ -185,15 +185,7 @@ function NewOrderPage() {
               <div className="space-y-4">
                 <div>
                   <label className="text-sm font-bold mb-1.5 block">Service</label>
-                  <select value={productId} onChange={(e) => setProductId(e.target.value)}
-                    className="w-full px-4 py-3 rounded-xl border border-input bg-background focus:outline-none focus:ring-2 focus:ring-[#ff6b35]">
-                    <option value="">Select a service…</option>
-                    {productsInCategory.map((p) => (
-                      <option key={p.id} value={p.id}>
-                        {p.display_name} — ₦{Number(p.selling_per_1k ?? 0).toLocaleString(undefined, { minimumFractionDigits: 2 })}/1000
-                      </option>
-                    ))}
-                  </select>
+                  <ServicePicker products={productsInCategory} value={productId} onChange={setProductId} />
                 </div>
 
                 {/* 6. Description / info box */}
