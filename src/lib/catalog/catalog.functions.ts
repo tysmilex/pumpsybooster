@@ -160,70 +160,101 @@ export const listProviderServices = createServerFn({ method: "POST" })
     return { rows: rows ?? [], count: count ?? 0 };
   });
 
-/** Anyone signed-in: list active products with computed selling price. */
+async function buildProductList(data: { includeInactive?: boolean; platform?: string }, full: boolean) {
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  let q = supabaseAdmin.from("products").select("*").order("platform").order("sort_order").order("display_name");
+  if (!data.includeInactive) q = q.eq("is_active", true);
+  if (data.platform) q = q.eq("platform", data.platform);
+  const { data: products, error } = await q;
+  if (error) throw new Error(error.message);
+
+  const providersInUse = Array.from(new Set((products ?? []).map((p: any) => p.provider))).filter(Boolean) as string[];
+  const ids = Array.from(new Set((products ?? []).map((p: any) => p.provider_service_id)));
+  const { data: psRows } = ids.length && providersInUse.length
+    ? await supabaseAdmin.from("provider_services").select("provider, service_id, cost_per_1k, min_order, max_order, refill").in("provider", providersInUse).in("service_id", ids)
+    : { data: [] as any[] };
+  const psMap = new Map<string, any>();
+  for (const r of psRows ?? []) psMap.set(`${r.provider}::${r.service_id}`, r);
+
+  const { data: settings } = await supabaseAdmin.from("app_settings").select("markup_percent").eq("id", 1).maybeSingle();
+  const defaultMarkup = Number(settings?.markup_percent ?? 0.2);
+  const { data: providerRows } = await supabaseAdmin.from("providers").select("code, markup_percent, currency, fx_rate_to_ngn");
+  const markupByProvider = new Map<string, number>();
+  const fxByProvider = new Map<string, { currency: string; fx: number }>();
+  for (const r of providerRows ?? []) {
+    if ((r as any).markup_percent != null) markupByProvider.set(r.code, Number((r as any).markup_percent));
+    fxByProvider.set(r.code, {
+      currency: String((r as any).currency ?? "NGN").toUpperCase(),
+      fx: Number((r as any).fx_rate_to_ngn ?? 1),
+    });
+  }
+
+  const enriched = (products ?? []).map((p: any) => {
+    const ps = psMap.get(`${p.provider}::${p.provider_service_id}`);
+    const cost = ps ? Number(ps.cost_per_1k) : null;
+    const markup = markupByProvider.get(p.provider) ?? defaultMarkup;
+    const fxCfg = fxByProvider.get(p.provider) ?? { currency: "NGN", fx: 1 };
+    // Mirrors place_product_order exactly: convert provider currency -> NGN, then apply markup.
+    const costNgn = cost != null ? (fxCfg.currency === "NGN" ? cost : cost * fxCfg.fx) : null;
+    const computed = costNgn != null ? Number((costNgn * (1 + markup)).toFixed(4)) : null;
+    const selling_per_1k = p.price_override_per_1k != null ? Number(p.price_override_per_1k) : computed;
+
+    // Customer-safe allowlist: never leak provider identity, upstream service id, or wholesale cost.
+    const safe = {
+      id: p.id,
+      platform: p.platform,
+      category: p.category,
+      display_name: p.display_name,
+      description: p.description,
+      is_active: p.is_active,
+      sort_order: p.sort_order,
+      price_override_per_1k: p.price_override_per_1k,
+      disabled_reason: p.disabled_reason,
+      refill_status: p.refill_status,
+      avg_time: p.avg_time,
+      selling_per_1k,
+      min_order: ps?.min_order ?? null,
+      max_order: ps?.max_order ?? null,
+      refill: ps?.refill ?? null,
+      mapping_ok: !!ps,
+    };
+    if (!full) return safe;
+    return {
+      ...safe,
+      provider: p.provider,
+      provider_service_id: p.provider_service_id,
+      cost_per_1k: cost,
+      cost_per_1k_ngn: costNgn,
+      provider_currency: fxCfg.currency,
+      provider_fx_rate_to_ngn: fxCfg.fx,
+    };
+  });
+
+  return {
+    products: enriched,
+    markup_percent: defaultMarkup,
+    markup_by_provider: Object.fromEntries(markupByProvider),
+  };
+}
+
+/** Anyone signed-in: list active products with computed selling price (no internal provider data). */
 export const listProducts = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d: { includeInactive?: boolean; platform?: string }) => d ?? {})
   .handler(async ({ data, context }) => {
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    let q = supabaseAdmin.from("products").select("*").order("platform").order("sort_order").order("display_name");
-    if (!data.includeInactive) q = q.eq("is_active", true);
-    if (data.platform) q = q.eq("platform", data.platform);
-    const { data: products, error } = await q;
-    if (error) throw new Error(error.message);
-
-    const providersInUse = Array.from(new Set((products ?? []).map((p: any) => p.provider))).filter(Boolean) as string[];
-    const ids = Array.from(new Set((products ?? []).map((p: any) => p.provider_service_id)));
-    const { data: psRows } = ids.length && providersInUse.length
-      ? await supabaseAdmin.from("provider_services").select("provider, service_id, cost_per_1k, min_order, max_order, refill").in("provider", providersInUse).in("service_id", ids)
-      : { data: [] as any[] };
-    const psMap = new Map<string, any>();
-    for (const r of psRows ?? []) psMap.set(`${r.provider}::${r.service_id}`, r);
-
-    const { data: settings } = await supabaseAdmin.from("app_settings").select("markup_percent").eq("id", 1).maybeSingle();
-    const defaultMarkup = Number(settings?.markup_percent ?? 0.2);
-    const { data: providerRows } = await supabaseAdmin.from("providers").select("code, markup_percent, currency, fx_rate_to_ngn");
-    const markupByProvider = new Map<string, number>();
-    const fxByProvider = new Map<string, { currency: string; fx: number }>();
-    for (const r of providerRows ?? []) {
-      if ((r as any).markup_percent != null) markupByProvider.set(r.code, Number((r as any).markup_percent));
-      fxByProvider.set(r.code, {
-        currency: String((r as any).currency ?? "NGN").toUpperCase(),
-        fx: Number((r as any).fx_rate_to_ngn ?? 1),
-      });
-    }
     void context;
-
-    const enriched = (products ?? []).map((p: any) => {
-      const ps = psMap.get(`${p.provider}::${p.provider_service_id}`);
-      const cost = ps ? Number(ps.cost_per_1k) : null;
-      const markup = markupByProvider.get(p.provider) ?? defaultMarkup;
-      const fxCfg = fxByProvider.get(p.provider) ?? { currency: "NGN", fx: 1 };
-      // Mirrors place_product_order exactly: convert provider currency -> NGN, then apply markup.
-      const costNgn = cost != null ? (fxCfg.currency === "NGN" ? cost : cost * fxCfg.fx) : null;
-      const computed = costNgn != null ? Number((costNgn * (1 + markup)).toFixed(4)) : null;
-      const selling_per_1k = p.price_override_per_1k != null ? Number(p.price_override_per_1k) : computed;
-
-      return {
-        ...p,
-        cost_per_1k: cost,
-        cost_per_1k_ngn: costNgn,
-        provider_currency: fxCfg.currency,
-        provider_fx_rate_to_ngn: fxCfg.fx,
-        selling_per_1k,
-        min_order: ps?.min_order ?? null,
-        max_order: ps?.max_order ?? null,
-        refill: ps?.refill ?? null,
-        mapping_ok: !!ps,
-      };
-    });
-    return {
-      products: enriched,
-      markup_percent: defaultMarkup,
-      markup_by_provider: Object.fromEntries(markupByProvider),
-    };
-
+    return buildProductList(data, false);
   });
+
+/** Admin only: same list, plus provider identity, upstream service id and wholesale cost. */
+export const listProductsAdmin = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: { includeInactive?: boolean; platform?: string }) => d ?? {})
+  .handler(async ({ data, context }) => {
+    await assertAdmin(context);
+    return buildProductList(data, true);
+  });
+
 
 /** Admin: create a product mapping to a provider_service_id. */
 export const createProduct = createServerFn({ method: "POST" })
