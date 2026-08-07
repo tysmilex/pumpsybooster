@@ -101,7 +101,9 @@ function NewOrderPage() {
   const productsInCategory = useMemo(() => {
     if (!categoryKey) return [];
     const [plat, cat] = categoryKey.split("||");
-    return searched.filter((p) => p.platform === plat && (p.category?.trim() || "Other") === cat);
+    return searched
+      .filter((p) => p.platform === plat && (p.category?.trim() || "Other") === cat)
+      .sort((a, b) => (a.selling_per_1k ?? 0) - (b.selling_per_1k ?? 0));
   }, [searched, categoryKey]);
 
   useEffect(() => {
@@ -217,20 +219,38 @@ function NewOrderPage() {
 
 function ProductDescription({ product }: { product: Product }) {
   const refill = product.refill_status?.trim();
-  const terms = refill && /no.?refill/i.test(refill)
-    ? `⚠️ THIS SERVICE HAS NO REFILL GUARANTEE — if it drops, no replacement will be issued.`
-    : refill
-    ? `✅ ${refill.toUpperCase()} — refill guarantee applies. Please ensure you use the correct link.`
-    : `⚠️ Please ensure you use the correct link before submitting.`;
+  const isNoRefill = refill && /no.?refill/i.test(refill);
+  const items: { label: string; value: string }[] = [];
+
+  if (refill) {
+    items.push({
+      label: "Refill",
+      value: isNoRefill ? "No refill guarantee" : `Yes — ${refill}`,
+    });
+  }
+  if (product.avg_time) {
+    items.push({ label: "Speed", value: product.avg_time });
+  }
+  if (product.min_order != null && product.max_order != null) {
+    items.push({
+      label: "Order limits",
+      value: `${product.min_order.toLocaleString()} – ${product.max_order.toLocaleString()} per order`,
+    });
+  }
 
   return (
     <div className="rounded-2xl border border-border bg-background/60 p-5 space-y-3">
       <div className="text-xs uppercase tracking-wider font-bold text-muted-foreground">Service description</div>
-      <p className="text-sm leading-relaxed text-foreground">{terms}</p>
-      {product.avg_time && (
-        <div className="pt-3 border-t border-border">
-          <div className="text-sm font-bold">Average Time: {product.avg_time}</div>
-        </div>
+      {items.length === 0 ? (
+        <p className="text-sm leading-relaxed text-foreground">Please ensure you use the correct link before submitting.</p>
+      ) : (
+        <ul className="space-y-1.5">
+          {items.map((item) => (
+            <li key={item.label} className="text-sm leading-relaxed text-foreground">
+              <span className="font-semibold text-muted-foreground">{item.label}:</span> {item.value}
+            </li>
+          ))}
+        </ul>
       )}
     </div>
   );
