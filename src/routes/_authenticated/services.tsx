@@ -66,10 +66,12 @@ function NewOrderPage() {
   const [categoryKey, setCategoryKey] = useState("");
   const [productId, setProductId] = useState("");
 
-  const platforms = useMemo(
-    () => ["All", ...Array.from(new Set(products.map((p) => p.platform)))],
-    [products],
-  );
+  const platforms = useMemo(() => {
+    const set = new Set(products.map((p) => plat(p)));
+    const hasNg = set.delete("NG");
+    const rest = Array.from(set).sort((a, b) => a.localeCompare(b));
+    return ["All", ...(hasNg ? ["NG"] : []), ...rest];
+  }, [products]);
 
   const searched = useMemo(() => {
     const s = search.trim().toLowerCase();
@@ -84,12 +86,13 @@ function NewOrderPage() {
     const seen = new Set<string>();
     const out: { key: string; label: string }[] = [];
     for (const p of searched) {
-      if (platformFilter !== "All" && p.platform !== platformFilter) continue;
+      const platform = plat(p);
+      if (platformFilter !== "All" && platform !== platformFilter) continue;
       const cat = p.category?.trim() || "Other";
-      const key = `${p.platform}||${cat}`;
+      const key = `${platform}||${cat}`;
       if (seen.has(key)) continue;
       seen.add(key);
-      out.push({ key, label: `${p.platform}: ${cat}` });
+      out.push({ key, label: `${platform}: ${cat}` });
     }
     return out.sort((a, b) => a.label.localeCompare(b.label));
   }, [searched, platformFilter]);
@@ -102,11 +105,12 @@ function NewOrderPage() {
 
   const productsInCategory = useMemo(() => {
     if (!categoryKey) return [];
-    const [plat, cat] = categoryKey.split("||");
+    const [platform, cat] = categoryKey.split("||");
     return searched
-      .filter((p) => p.platform === plat && (p.category?.trim() || "Other") === cat)
+      .filter((p) => plat(p) === platform && (p.category?.trim() || "Other") === cat)
       .sort((a, b) => (a.selling_per_1k ?? 0) - (b.selling_per_1k ?? 0));
   }, [searched, categoryKey]);
+
 
   useEffect(() => {
     if (productId && !productsInCategory.some((p) => p.id === productId)) setProductId("");
