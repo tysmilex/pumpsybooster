@@ -6,6 +6,8 @@ import { toast } from "sonner";
 import { Loader2, Sparkles, Clipboard, Search, ChevronDown } from "lucide-react";
 import { useServerFn } from "@tanstack/react-start";
 import { listProducts, placeProductOrder } from "@/lib/catalog/catalog.functions";
+import { BrandIcon } from "@/components/BrandIcon";
+
 
 export const Route = createFileRoute("/_authenticated/services")({
   head: () => ({ meta: [{ title: "New Order — Engageflow" }] }),
