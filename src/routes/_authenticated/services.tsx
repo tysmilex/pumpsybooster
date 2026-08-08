@@ -138,17 +138,17 @@ function NewOrderPage() {
           <div className="text-center py-8 text-muted-foreground">No services available yet.</div>
         ) : (
           <>
-            {/* 1. Platform quick filters */}
-            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2">
+            {/* 1. Platform grid */}
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-6 gap-2">
               {platforms.map((p) => {
                 const active = platformFilter === p;
                 return (
                   <button key={p} onClick={() => setPlatformFilter(p)}
-                    className={`shrink-0 h-11 px-4 rounded-full text-sm font-semibold border transition flex items-center gap-2 ${
-                      active ? "bg-[#ff6b35] text-white border-[#ff6b35]" : "bg-background border-border hover:border-[#ff6b35]"
+                    className={`h-12 px-3 rounded-2xl text-sm font-semibold border transition flex items-center gap-2 min-w-0 ${
+                      active ? "bg-[#ff6b35] text-white border-[#ff6b35] shadow-md shadow-[#ff6b35]/25" : "bg-background border-border hover:border-[#ff6b35]"
                     }`}>
-                    <span>{p === "All" ? "🌐" : PLATFORM_ICONS[p] ?? "•"}</span>
-                    <span>{p}</span>
+                    <BrandIcon name={p} className="h-5 w-5 shrink-0" />
+                    <span className="truncate">{p}</span>
                   </button>
                 );
               })}
@@ -194,10 +194,28 @@ function NewOrderPage() {
                   <ServicePicker products={productsInCategory} value={productId} onChange={setProductId} />
                 </div>
 
-                {/* 6. Description / info box */}
-                {selected && <ProductDescription product={selected} />}
+                {/* 6. Selected service preview + description */}
+                {selected && (
+                  <>
+                    <div className="rounded-2xl border border-[#ff6b35]/30 bg-[#fff7f3] p-4 flex items-center gap-3">
+                      <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-background border border-border">
+                        <BrandIcon name={plat(selected)} className="h-6 w-6" />
+                      </span>
+                      <div className="min-w-0 flex-1">
+                        <div className="text-[11px] font-bold uppercase tracking-wider text-[#ff5722]">You are ordering</div>
+                        <div className="font-bold truncate">{selected.display_name}</div>
+                        <div className="text-xs text-muted-foreground truncate">{plat(selected)} · {selected.category?.trim() || "Other"}</div>
+                      </div>
+                      <div className="text-right shrink-0">
+                        <div className="text-sm font-black text-[#ff5722]">{fmtPrice(selected)}</div>
+                      </div>
+                    </div>
+                    <ProductDescription product={selected} />
+                  </>
+                )}
               </div>
             )}
+
 
             {/* 7. Order form */}
             {selected && selected.mapping_ok && (
