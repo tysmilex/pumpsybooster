@@ -1,7 +1,10 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
+import { useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import { Wallet, ShoppingBag, CheckCircle2, Clock, ArrowRight } from "lucide-react";
+import { getPlatformOrderCount } from "@/lib/stats.functions";
+import { Wallet, ShoppingBag, CheckCircle2, Clock, ArrowRight, Activity } from "lucide-react";
 
 export const Route = createFileRoute("/_authenticated/dashboard")({
   head: () => ({ meta: [{ title: "Dashboard — Engageflow" }] }),
@@ -10,6 +13,15 @@ export const Route = createFileRoute("/_authenticated/dashboard")({
 
 function Dashboard() {
   const { user } = Route.useRouteContext();
+  const qc = useQueryClient();
+  const countFn = useServerFn(getPlatformOrderCount);
+
+  const { data: liveCount } = useQuery({
+    queryKey: ["platformOrderCount"],
+    queryFn: () => countFn({}),
+    refetchInterval: 10000,
+    refetchOnWindowFocus: true,
+  });
 
   const { data: stats } = useQuery({
     queryKey: ["dashboardStats", user.id],
@@ -31,11 +43,69 @@ function Dashboard() {
     },
   });
 
+  useEffect(() => {
+    const channel = supabase
+      .channel("dashboard-orders")
+      .on("postgres_changes", { event: "*", schema: "public", table: "orders" }, () => {
+        qc.invalidateQueries({ queryKey: ["platformOrderCount"] });
+        qc.invalidateQueries({ queryKey: ["dashboardStats", user.id] });
+      })
+      .subscribe();
+    return () => { supabase.removeChannel(channel); };
+  }, [qc, user.id]);
+
+  const lastOrder: any = stats?.recent?.[0] ?? null;
+
   return (
     <div className="space-y-8 animate-float-up">
       <div>
         <h1 className="text-2xl sm:text-3xl font-black">Welcome back 👋</h1>
         <p className="text-muted-foreground mt-1">Here's an overview of your account.</p>
+      </div>
+
+      <div className="rounded-3xl border border-border bg-card p-5 flex flex-wrap items-center justify-between gap-4">
+        <div className="flex items-center gap-3">
+          <span className="grid h-11 w-11 place-items-center rounded-2xl bg-[#ff6b35]/10 text-[#ff6b35]">
+            <Activity className="h-5 w-5" />
+          </span>
+          <div>
+            <div className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Total orders placed</div>
+            <div className="text-3xl font-black tabular-nums">{(liveCount?.count ?? 0).toLocaleString()}</div>
+          </div>
+        </div>
+        <span className="inline-flex items-center gap-2 text-xs font-bold text-emerald-600">
+          <span className="relative flex h-2.5 w-2.5">
+            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
+            <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-emerald-500" />
+          </span>
+          Live
+        </span>
+      </div>
+
+      <div className="rounded-3xl border border-emerald-200 bg-gradient-to-br from-emerald-50 to-emerald-100 p-6 text-emerald-900">
+        <div className="text-xs font-bold uppercase tracking-wider text-emerald-700">Account summary</div>
+        {lastOrder ? (
+          <div className="mt-3 grid gap-4 sm:grid-cols-3">
+            <div className="min-w-0">
+              <div className="text-[11px] font-semibold uppercase tracking-wider text-emerald-700/80">Last service ordered</div>
+              <div className="font-bold truncate">{lastOrder.services?.platform} — {lastOrder.services?.name}</div>
+              <div className="text-xs text-emerald-700/80">Qty {Number(lastOrder.quantity).toLocaleString()}</div>
+            </div>
+            <div>
+              <div className="text-[11px] font-semibold uppercase tracking-wider text-emerald-700/80">Amount deducted</div>
+              <div className="text-xl font-black">−₦{Number(lastOrder.price).toLocaleString(undefined, { minimumFractionDigits: 2 })}</div>
+            </div>
+            <div>
+              <div className="text-[11px] font-semibold uppercase tracking-wider text-emerald-700/80">Remaining balance</div>
+              <div className="text-xl font-black">₦{(stats?.balance ?? 0).toLocaleString(undefined, { minimumFractionDigits: 2 })}</div>
+            </div>
+          </div>
+        ) : (
+          <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
+            <p className="text-sm">No purchases yet — your balance is ₦{(stats?.balance ?? 0).toLocaleString(undefined, { minimumFractionDigits: 2 })}.</p>
+            <Link to="/services" className="text-sm font-bold underline">Place your first order</Link>
+          </div>
+        )}
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -44,6 +114,7 @@ function Dashboard() {
         <StatCard label="Completed" value={String(stats?.completed ?? 0)} icon={CheckCircle2} color="#10b981" />
         <StatCard label="In Progress" value={String(stats?.pending ?? 0)} icon={Clock} color="#f59e0b" />
       </div>
+
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <Link to="/services" className="card-hover rounded-3xl bg-gradient-to-br from-[#ff6b35] to-[#ff5722] text-white p-6 shadow-lg shadow-[#ff6b35]/30">
