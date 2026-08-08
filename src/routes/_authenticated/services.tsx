@@ -430,7 +430,7 @@ function OrderForm({ product, balance }: { product: Product; balance: number }) 
 
       <div>
 
-        <label className="text-sm font-bold mb-1.5 block">Link</label>
+        <label className="text-sm font-bold mb-1.5 block">Link / Username</label>
         <div className="flex gap-2">
           <input value={link} onChange={(e) => setLink(e.target.value)}
             placeholder={`Paste your ${product.platform} link`}
