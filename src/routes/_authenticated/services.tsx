@@ -341,13 +341,16 @@ function ProductDescription({ product }: { product: Product }) {
     });
   }
 
+  const blurb =
+    product.description?.trim() ||
+    `${product.display_name} delivered to your ${plat(product)} link. Start is usually quick after the order is confirmed, and the quantity you choose is added to the exact link you submit. Make sure your account is public and the link is correct before ordering — orders cannot be changed once submitted.`;
+
   return (
     <div className="rounded-2xl border border-border bg-background/60 p-5 space-y-3">
       <div className="text-xs uppercase tracking-wider font-bold text-muted-foreground">Service description</div>
-      {items.length === 0 ? (
-        <p className="text-sm leading-relaxed text-foreground">Please ensure you use the correct link before submitting.</p>
-      ) : (
-        <ul className="space-y-1.5">
+      <p className="text-sm leading-relaxed text-foreground">{blurb}</p>
+      {items.length > 0 && (
+        <ul className="grid gap-1.5 sm:grid-cols-2 pt-1">
           {items.map((item) => (
             <li key={item.label} className="text-sm leading-relaxed text-foreground">
               <span className="font-semibold text-muted-foreground">{item.label}:</span> {item.value}
@@ -357,6 +360,7 @@ function ProductDescription({ product }: { product: Product }) {
       )}
     </div>
   );
+
 }
 
 function OrderForm({ product, balance }: { product: Product; balance: number }) {
