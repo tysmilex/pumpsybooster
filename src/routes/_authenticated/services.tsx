@@ -6,6 +6,8 @@ import { toast } from "sonner";
 import { Loader2, Sparkles, Clipboard, Search, ChevronDown } from "lucide-react";
 import { useServerFn } from "@tanstack/react-start";
 import { listProducts, placeProductOrder } from "@/lib/catalog/catalog.functions";
+import { BrandIcon } from "@/components/BrandIcon";
+
 
 export const Route = createFileRoute("/_authenticated/services")({
   head: () => ({ meta: [{ title: "New Order — Engageflow" }] }),
@@ -29,12 +31,14 @@ type Product = {
   mapping_ok: boolean;
 };
 
-const PLATFORM_ICONS: Record<string, string> = {
-  Instagram: "📸", TikTok: "🎵", YouTube: "▶️",
-  "Twitter-X": "𝕏", Twitter: "𝕏", Facebook: "📘", LinkedIn: "in",
-  Telegram: "✈️", Spotify: "🎧", Snapchat: "👻", WhatsApp: "💬",
-  Audiomack: "🎶", "Website Traffic": "🌍",
-};
+const NG_RE = /(nigeria|nigerian|\bng\b|🇳🇬)/i;
+
+/** Nigerian services get grouped under their own "NG" platform category. */
+function plat(p: Product) {
+  if (NG_RE.test(`${p.display_name} ${p.category ?? ""} ${p.platform}`)) return "NG";
+  return p.platform;
+}
+
 
 const QUICK_QTYS = [100, 500, 1000, 5000, 10000];
 const SUB_TABS = ["New Order", "Mass Order", "Favorites", "Recent"] as const;
@@ -64,10 +68,12 @@ function NewOrderPage() {
   const [categoryKey, setCategoryKey] = useState("");
   const [productId, setProductId] = useState("");
 
-  const platforms = useMemo(
-    () => ["All", ...Array.from(new Set(products.map((p) => p.platform)))],
-    [products],
-  );
+  const platforms = useMemo(() => {
+    const set = new Set(products.map((p) => plat(p)));
+    const hasNg = set.delete("NG");
+    const rest = Array.from(set).sort((a, b) => a.localeCompare(b));
+    return ["All", ...(hasNg ? ["NG"] : []), ...rest];
+  }, [products]);
 
   const searched = useMemo(() => {
     const s = search.trim().toLowerCase();
@@ -82,12 +88,13 @@ function NewOrderPage() {
     const seen = new Set<string>();
     const out: { key: string; label: string }[] = [];
     for (const p of searched) {
-      if (platformFilter !== "All" && p.platform !== platformFilter) continue;
+      const platform = plat(p);
+      if (platformFilter !== "All" && platform !== platformFilter) continue;
       const cat = p.category?.trim() || "Other";
-      const key = `${p.platform}||${cat}`;
+      const key = `${platform}||${cat}`;
       if (seen.has(key)) continue;
       seen.add(key);
-      out.push({ key, label: `${p.platform}: ${cat}` });
+      out.push({ key, label: `${platform}: ${cat}` });
     }
     return out.sort((a, b) => a.label.localeCompare(b.label));
   }, [searched, platformFilter]);
@@ -100,11 +107,12 @@ function NewOrderPage() {
 
   const productsInCategory = useMemo(() => {
     if (!categoryKey) return [];
-    const [plat, cat] = categoryKey.split("||");
+    const [platform, cat] = categoryKey.split("||");
     return searched
-      .filter((p) => p.platform === plat && (p.category?.trim() || "Other") === cat)
+      .filter((p) => plat(p) === platform && (p.category?.trim() || "Other") === cat)
       .sort((a, b) => (a.selling_per_1k ?? 0) - (b.selling_per_1k ?? 0));
   }, [searched, categoryKey]);
+
 
   useEffect(() => {
     if (productId && !productsInCategory.some((p) => p.id === productId)) setProductId("");
@@ -132,17 +140,17 @@ function NewOrderPage() {
           <div className="text-center py-8 text-muted-foreground">No services available yet.</div>
         ) : (
           <>
-            {/* 1. Platform quick filters */}
-            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2">
+            {/* 1. Platform grid */}
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-6 gap-2">
               {platforms.map((p) => {
                 const active = platformFilter === p;
                 return (
                   <button key={p} onClick={() => setPlatformFilter(p)}
-                    className={`shrink-0 h-11 px-4 rounded-full text-sm font-semibold border transition flex items-center gap-2 ${
-                      active ? "bg-[#ff6b35] text-white border-[#ff6b35]" : "bg-background border-border hover:border-[#ff6b35]"
+                    className={`h-12 px-3 rounded-2xl text-sm font-semibold border transition flex items-center gap-2 min-w-0 ${
+                      active ? "bg-[#ff6b35] text-white border-[#ff6b35] shadow-md shadow-[#ff6b35]/25" : "bg-background border-border hover:border-[#ff6b35]"
                     }`}>
-                    <span>{p === "All" ? "🌐" : PLATFORM_ICONS[p] ?? "•"}</span>
-                    <span>{p}</span>
+                    <BrandIcon name={p} className="h-5 w-5 shrink-0" />
+                    <span className="truncate">{p}</span>
                   </button>
                 );
               })}
@@ -188,10 +196,28 @@ function NewOrderPage() {
                   <ServicePicker products={productsInCategory} value={productId} onChange={setProductId} />
                 </div>
 
-                {/* 6. Description / info box */}
-                {selected && <ProductDescription product={selected} />}
+                {/* 6. Selected service preview + description */}
+                {selected && (
+                  <>
+                    <div className="rounded-2xl border border-[#ff6b35]/30 bg-[#fff7f3] p-4 flex items-center gap-3">
+                      <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-background border border-border">
+                        <BrandIcon name={plat(selected)} className="h-6 w-6" />
+                      </span>
+                      <div className="min-w-0 flex-1">
+                        <div className="text-[11px] font-bold uppercase tracking-wider text-[#ff5722]">You are ordering</div>
+                        <div className="font-bold truncate">{selected.display_name}</div>
+                        <div className="text-xs text-muted-foreground truncate">{plat(selected)} · {selected.category?.trim() || "Other"}</div>
+                      </div>
+                      <div className="text-right shrink-0">
+                        <div className="text-sm font-black text-[#ff5722]">{fmtPrice(selected)}</div>
+                      </div>
+                    </div>
+                    <ProductDescription product={selected} />
+                  </>
+                )}
               </div>
             )}
+
 
             {/* 7. Order form */}
             {selected && selected.mapping_ok && (
@@ -315,13 +341,16 @@ function ProductDescription({ product }: { product: Product }) {
     });
   }
 
+  const blurb =
+    product.description?.trim() ||
+    `${product.display_name} delivered to your ${plat(product)} link. Start is usually quick after the order is confirmed, and the quantity you choose is added to the exact link you submit. Make sure your account is public and the link is correct before ordering — orders cannot be changed once submitted.`;
+
   return (
     <div className="rounded-2xl border border-border bg-background/60 p-5 space-y-3">
       <div className="text-xs uppercase tracking-wider font-bold text-muted-foreground">Service description</div>
-      {items.length === 0 ? (
-        <p className="text-sm leading-relaxed text-foreground">Please ensure you use the correct link before submitting.</p>
-      ) : (
-        <ul className="space-y-1.5">
+      <p className="text-sm leading-relaxed text-foreground">{blurb}</p>
+      {items.length > 0 && (
+        <ul className="grid gap-1.5 sm:grid-cols-2 pt-1">
           {items.map((item) => (
             <li key={item.label} className="text-sm leading-relaxed text-foreground">
               <span className="font-semibold text-muted-foreground">{item.label}:</span> {item.value}
@@ -331,6 +360,7 @@ function ProductDescription({ product }: { product: Product }) {
       )}
     </div>
   );
+
 }
 
 function OrderForm({ product, balance }: { product: Product; balance: number }) {
@@ -375,6 +405,8 @@ function OrderForm({ product, balance }: { product: Product; balance: number }) 
       toast.success(`Order #${shortId} placed & sent to provider 🚀`);
       qc.invalidateQueries({ queryKey: ["wallet"] });
       qc.invalidateQueries({ queryKey: ["orders"] });
+      qc.invalidateQueries({ queryKey: ["dashboardStats"] });
+      qc.invalidateQueries({ queryKey: ["platformOrderCount"] });
       setLink(""); setQty(minQ);
     } catch (e: any) {
       toast.error(e?.message ?? "Order failed");
@@ -385,8 +417,20 @@ function OrderForm({ product, balance }: { product: Product; balance: number }) 
 
   return (
     <div className="space-y-5 pt-2">
+      <div className="grid gap-3 sm:grid-cols-2">
+        <div className="rounded-xl border border-border bg-muted/40 px-4 py-3 min-w-0">
+          <div className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">Selected service</div>
+          <div className="text-sm font-semibold truncate">{product.display_name}</div>
+        </div>
+        <div className="rounded-xl border border-border bg-muted/40 px-4 py-3 min-w-0">
+          <div className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">Category</div>
+          <div className="text-sm font-semibold truncate">{plat(product)} · {product.category?.trim() || "Other"}</div>
+        </div>
+      </div>
+
       <div>
-        <label className="text-sm font-bold mb-1.5 block">Link</label>
+
+        <label className="text-sm font-bold mb-1.5 block">Link / Username</label>
         <div className="flex gap-2">
           <input value={link} onChange={(e) => setLink(e.target.value)}
             placeholder={`Paste your ${product.platform} link`}
