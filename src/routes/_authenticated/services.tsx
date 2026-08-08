@@ -405,6 +405,8 @@ function OrderForm({ product, balance }: { product: Product; balance: number }) 
       toast.success(`Order #${shortId} placed & sent to provider 🚀`);
       qc.invalidateQueries({ queryKey: ["wallet"] });
       qc.invalidateQueries({ queryKey: ["orders"] });
+      qc.invalidateQueries({ queryKey: ["dashboardStats"] });
+      qc.invalidateQueries({ queryKey: ["platformOrderCount"] });
       setLink(""); setQty(minQ);
     } catch (e: any) {
       toast.error(e?.message ?? "Order failed");
@@ -415,7 +417,19 @@ function OrderForm({ product, balance }: { product: Product; balance: number }) 
 
   return (
     <div className="space-y-5 pt-2">
+      <div className="grid gap-3 sm:grid-cols-2">
+        <div className="rounded-xl border border-border bg-muted/40 px-4 py-3 min-w-0">
+          <div className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">Selected service</div>
+          <div className="text-sm font-semibold truncate">{product.display_name}</div>
+        </div>
+        <div className="rounded-xl border border-border bg-muted/40 px-4 py-3 min-w-0">
+          <div className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">Category</div>
+          <div className="text-sm font-semibold truncate">{plat(product)} · {product.category?.trim() || "Other"}</div>
+        </div>
+      </div>
+
       <div>
+
         <label className="text-sm font-bold mb-1.5 block">Link</label>
         <div className="flex gap-2">
           <input value={link} onChange={(e) => setLink(e.target.value)}
