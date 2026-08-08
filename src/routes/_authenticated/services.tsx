@@ -29,12 +29,14 @@ type Product = {
   mapping_ok: boolean;
 };
 
-const PLATFORM_ICONS: Record<string, string> = {
-  Instagram: "📸", TikTok: "🎵", YouTube: "▶️",
-  "Twitter-X": "𝕏", Twitter: "𝕏", Facebook: "📘", LinkedIn: "in",
-  Telegram: "✈️", Spotify: "🎧", Snapchat: "👻", WhatsApp: "💬",
-  Audiomack: "🎶", "Website Traffic": "🌍",
-};
+const NG_RE = /(nigeria|nigerian|\bng\b|🇳🇬)/i;
+
+/** Nigerian services get grouped under their own "NG" platform category. */
+function plat(p: Product) {
+  if (NG_RE.test(`${p.display_name} ${p.category ?? ""} ${p.platform}`)) return "NG";
+  return p.platform;
+}
+
 
 const QUICK_QTYS = [100, 500, 1000, 5000, 10000];
 const SUB_TABS = ["New Order", "Mass Order", "Favorites", "Recent"] as const;
