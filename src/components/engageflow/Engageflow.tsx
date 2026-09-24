@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import {
-  Instagram, Youtube, Twitter, Facebook, Linkedin,
-  Check, Star, Menu, X, ArrowUp,
+  Instagram, Youtube, Twitter, Facebook, Linkedin, Twitch,
+  Send, MessageCircle, Camera, Music2, Hash,
+  Check, Star, Menu, X, ArrowRight, ArrowUp,
   Zap, ShieldCheck, Headphones, BarChart3, Layers, Smartphone,
   Mail, Phone, MapPin, Sparkles, TrendingUp,
 } from "lucide-react";

@@ -1,4 +1,5 @@
 import { Link } from "@tanstack/react-router";
+import type { ReactNode } from "react";
 import type { LucideIcon } from "lucide-react";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 
@@ -14,7 +15,7 @@ type PublicInfoPageProps = {
   title: string;
   intro: string;
   sections: InfoSection[];
-  children?: React.ReactNode;
+  children?: ReactNode;
 };
 
 export function PublicInfoPage({ eyebrow, title, intro, sections, children }: PublicInfoPageProps) {
