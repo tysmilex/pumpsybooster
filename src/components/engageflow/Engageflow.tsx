@@ -2,9 +2,9 @@ import { useEffect, useState } from "react";
 import {
   Instagram, Youtube, Twitter, Facebook, Linkedin, Twitch,
   Send, MessageCircle, Camera, Music2, Hash,
-  Check, Star, Menu, X, ChevronDown, ArrowRight, ArrowUp,
+  Check, Star, Menu, X, ArrowRight, ArrowUp,
   Zap, ShieldCheck, Headphones, BarChart3, Layers, Smartphone,
-  Mail, Phone, MapPin, Sparkles, TrendingUp, Lock, Award,
+  Mail, Phone, MapPin, Sparkles, TrendingUp,
 } from "lucide-react";
 
 // ---------- Data ----------
@@ -101,13 +101,6 @@ const FEATURES = [
   { icon: Smartphone, title: "Mobile Optimized", desc: "Full-featured and mobile responsive for on-the-go management." },
 ];
 
-const STEPS = [
-  { n: 1, title: "Create Your Account", desc: "Sign up with email in less than 2 minutes." },
-  { n: 2, title: "Add Funds to Wallet", desc: "Fund your account with multiple payment methods." },
-  { n: 3, title: "Select & Order Service", desc: "Browse services and submit an order instantly." },
-  { n: 4, title: "Watch Your Growth", desc: "Real-time analytics and tracking dashboards." },
-];
-
 const TESTIMONIALS = [
   { name: "Sarah Johnson", role: "Content Creator", tag: "Instagram", color: "#E4405F", quote: "Went from 5K to 50K followers in 3 months using Instagram services!" },
   { name: "Marcus Chen", role: "TikTok Influencer", tag: "TikTok", color: "#000000", quote: "TikTok Likes service is amazing. Best SMM panel ever!" },
@@ -134,7 +127,6 @@ function Logo() {
 function Navbar() {
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
-  const [servicesOpen, setServicesOpen] = useState(false);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 12);
@@ -149,37 +141,8 @@ function Navbar() {
         <Logo />
         <nav className="hidden lg:flex items-center gap-1 text-sm font-medium">
           <a href="#home" className="px-3 py-2 rounded-lg hover:bg-accent transition">Home</a>
-          <div
-            className="relative"
-            onMouseEnter={() => setServicesOpen(true)}
-            onMouseLeave={() => setServicesOpen(false)}
-          >
-            <button className="px-3 py-2 rounded-lg hover:bg-accent transition inline-flex items-center gap-1">
-              Services <ChevronDown className="h-4 w-4" />
-            </button>
-            {servicesOpen && (
-              <div className="absolute left-1/2 -translate-x-1/2 top-full pt-2 w-[640px]">
-                <div className="bg-popover border border-border rounded-2xl shadow-2xl p-4 grid grid-cols-3 gap-1 animate-float-up">
-                  {PLATFORMS.map(p => {
-                    const Icon = p.icon;
-                    return (
-                      <a key={p.name} href={`#platform-${p.name}`} className="flex items-center gap-3 p-3 rounded-xl hover:bg-accent transition">
-                        <div className="grid h-9 w-9 place-items-center rounded-lg" style={{ background: `${p.color}15`, color: p.color }}>
-                          <Icon className="h-5 w-5" />
-                        </div>
-                        <div className="min-w-0">
-                          <div className="text-sm font-semibold truncate">{p.name}</div>
-                          <div className="text-xs text-muted-foreground">All services</div>
-                        </div>
-                      </a>
-                    );
-                  })}
-                </div>
-              </div>
-            )}
-          </div>
           <a href="#blog" className="px-3 py-2 rounded-lg hover:bg-accent transition">Blog</a>
-          <a href="#about" className="px-3 py-2 rounded-lg hover:bg-accent transition">About</a>
+          <a href="/about" className="px-3 py-2 rounded-lg hover:bg-accent transition">About</a>
           <a href="#contact" className="px-3 py-2 rounded-lg hover:bg-accent transition">Contact</a>
         </nav>
         <div className="hidden lg:flex items-center gap-2">
@@ -193,9 +156,10 @@ function Navbar() {
       {open && (
         <div className="lg:hidden border-t border-border bg-background">
           <div className="px-4 py-4 flex flex-col gap-1">
-            {["Home", "Services", "Blog", "About", "Contact"].map(l => (
-              <a key={l} href={`#${l.toLowerCase()}`} className="px-3 py-2 rounded-lg hover:bg-accent" onClick={() => setOpen(false)}>{l}</a>
-            ))}
+            <a href="#home" className="px-3 py-2 rounded-lg hover:bg-accent" onClick={() => setOpen(false)}>Home</a>
+            <a href="#blog" className="px-3 py-2 rounded-lg hover:bg-accent" onClick={() => setOpen(false)}>Blog</a>
+            <a href="/about" className="px-3 py-2 rounded-lg hover:bg-accent" onClick={() => setOpen(false)}>About</a>
+            <a href="#contact" className="px-3 py-2 rounded-lg hover:bg-accent" onClick={() => setOpen(false)}>Contact</a>
             <div className="flex gap-2 mt-2">
               <a href="/auth" className="flex-1 btn-secondary text-sm">Sign In</a>
               <a href="/auth" className="flex-1 btn-primary text-sm">Sign Up</a>
@@ -228,10 +192,6 @@ function Hero() {
         <p className="mt-6 max-w-2xl mx-auto text-base sm:text-lg text-muted-foreground">
           You've found the best social media boosting site. Get authentic followers, likes, and engagement from a trusted, legit and cheapest SMM panel platform built for creators and businesses.
         </p>
-        <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
-          <a href="#signup" className="btn-primary">Get Started <ArrowRight className="h-4 w-4" /></a>
-          <a href="#services" className="btn-secondary">Learn More</a>
-        </div>
         <div className="mt-6 inline-flex items-center gap-2 text-sm">
           <span className="font-bold">Excellent</span>
           <span className="font-bold text-[#ff6b35]">4.3</span>
@@ -419,38 +379,6 @@ function AllServicesCatalog() {
   );
 }
 
-function HowItWorks() {
-  return (
-    <section className="py-20 lg:py-28 bg-card/50 border-y border-border">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="text-center max-w-2xl mx-auto">
-          <span className="text-xs font-bold uppercase tracking-wider text-[#ff6b35]">How it works</span>
-          <h2 className="mt-3 text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight">Getting started is easy</h2>
-        </div>
-        <div className="mt-12 grid grid-cols-1 md:grid-cols-4 gap-6 relative">
-          {STEPS.map((s, i) => (
-            <div key={s.n} className="relative">
-              <div className="p-6 rounded-3xl bg-background border border-border h-full">
-                <div className="grid h-12 w-12 place-items-center rounded-2xl bg-gradient-to-br from-[#ff6b35] to-[#ff5722] text-white font-black text-lg shadow-lg shadow-[#ff6b35]/30">
-                  {s.n}
-                </div>
-                <h3 className="mt-4 font-bold text-lg">{s.title}</h3>
-                <p className="mt-2 text-sm text-muted-foreground">{s.desc}</p>
-              </div>
-              {i < STEPS.length - 1 && (
-                <ArrowRight className="hidden md:block absolute top-1/2 -right-4 h-6 w-6 text-[#ff6b35] -translate-y-1/2 z-10" />
-              )}
-            </div>
-          ))}
-        </div>
-        <div className="mt-10 text-center">
-          <a href="#signup" className="btn-primary">Start Your Free Trial <ArrowRight className="h-4 w-4" /></a>
-        </div>
-      </div>
-    </section>
-  );
-}
-
 function Testimonials() {
   return (
     <section className="py-20 lg:py-28">
@@ -496,34 +424,6 @@ function Testimonials() {
   );
 }
 
-function FinalCTA() {
-  return (
-    <section className="py-20 lg:py-28">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="relative overflow-hidden rounded-[2rem] bg-gradient-to-br from-[#ff6b35] via-[#ff5722] to-[#e64a19] p-10 sm:p-16 text-center text-white shadow-2xl shadow-[#ff6b35]/40">
-          <div className="absolute -top-20 -left-20 h-80 w-80 rounded-full bg-white/10 blur-3xl" />
-          <div className="absolute -bottom-20 -right-20 h-80 w-80 rounded-full bg-yellow-300/20 blur-3xl" />
-          <div className="relative">
-            <h2 className="text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight">Ready to grow your social media?</h2>
-            <p className="mt-4 max-w-2xl mx-auto text-white/90">
-              Join thousands of creators and businesses growing with Engageflow. Access all services for all platforms. Start your free trial today—no credit card required.
-            </p>
-            <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
-              <a href="#signup" className="px-6 py-3 rounded-xl bg-white text-[#ff5722] font-bold hover:bg-yellow-50 transition shadow-lg">Start Free Trial</a>
-              <a href="#all-services" className="px-6 py-3 rounded-xl border-2 border-white/70 text-white font-bold hover:bg-white/10 transition">View All Services</a>
-            </div>
-            <div className="mt-8 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-sm font-medium">
-              <span className="inline-flex items-center gap-2"><Lock className="h-4 w-4" /> 256-bit SSL Encrypted</span>
-              <span className="inline-flex items-center gap-2"><Award className="h-4 w-4" /> Money-Back Guarantee</span>
-              <span className="inline-flex items-center gap-2"><Headphones className="h-4 w-4" /> 24/7 Support</span>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-  );
-}
-
 function Footer() {
   return (
     <footer id="contact" className="bg-[#0F1419] text-white pt-16 pb-8">
@@ -544,15 +444,14 @@ function Footer() {
             </div>
           </div>
           {[
-            { title: "Quick Links", links: ["Home", "Services", "Pricing", "Blog", "About"] },
-            { title: "Popular Services", links: ["Instagram Followers", "TikTok Likes", "YouTube Subscribers", "Twitter Followers", "Facebook Likes", "LinkedIn Followers"] },
-            { title: "Resources", links: ["API Docs", "Tutorials", "FAQ", "Support", "Status"] },
+            { title: "Quick Links", links: [{ label: "Home", href: "/" }, { label: "About", href: "/about" }] },
+            { title: "Resources", links: [{ label: "Tutorials", href: "/tutorials" }, { label: "FAQ", href: "/faq" }, { label: "Support", href: "/support" }, { label: "Status", href: "/status" }] },
           ].map(col => (
             <div key={col.title}>
               <h4 className="font-bold text-sm uppercase tracking-wider mb-4">{col.title}</h4>
               <ul className="space-y-2.5">
-                {col.links.map(l => (
-                  <li key={l}><a href="#" className="text-sm text-white/70 hover:text-[#ff6b35] transition">{l}</a></li>
+                {col.links.map(link => (
+                  <li key={link.label}><a href={link.href} className="text-sm text-white/70 hover:text-[#ff6b35] transition">{link.label}</a></li>
                 ))}
               </ul>
             </div>
@@ -607,9 +506,7 @@ export function Engageflow() {
         <Hero />
         <TrendingBar />
         <Features />
-        <HowItWorks />
         <Testimonials />
-        <FinalCTA />
       </main>
       <Footer />
       <BackToTop />
