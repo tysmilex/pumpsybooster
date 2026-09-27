@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as TutorialsRouteImport } from './routes/tutorials'
 import { Route as SupportRouteImport } from './routes/support'
 import { Route as StatusRouteImport } from './routes/status'
+import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as McpRouteImport } from './routes/mcp'
 import { Route as FaqRouteImport } from './routes/faq'
 import { Route as ControlPanelRouteImport } from './routes/control-panel'
@@ -66,6 +67,11 @@ const SupportRoute = SupportRouteImport.update({
 const StatusRoute = StatusRouteImport.update({
   id: '/status',
   path: '/status',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ResetPasswordRoute = ResetPasswordRouteImport.update({
+  id: '/reset-password',
+  path: '/reset-password',
   getParentRoute: () => rootRouteImport,
 } as any)
 const McpRoute = McpRouteImport.update({
@@ -284,6 +290,7 @@ export interface FileRoutesByFullPath {
   '/control-panel': typeof ControlPanelRouteWithChildren
   '/faq': typeof FaqRoute
   '/mcp': typeof McpRoute
+  '/reset-password': typeof ResetPasswordRoute
   '/status': typeof StatusRoute
   '/support': typeof SupportRoute
   '/tutorials': typeof TutorialsRoute
@@ -327,6 +334,7 @@ export interface FileRoutesByTo {
   '/auth': typeof AuthRoute
   '/faq': typeof FaqRoute
   '/mcp': typeof McpRoute
+  '/reset-password': typeof ResetPasswordRoute
   '/status': typeof StatusRoute
   '/support': typeof SupportRoute
   '/tutorials': typeof TutorialsRoute
@@ -373,6 +381,7 @@ export interface FileRoutesById {
   '/control-panel': typeof ControlPanelRouteWithChildren
   '/faq': typeof FaqRoute
   '/mcp': typeof McpRoute
+  '/reset-password': typeof ResetPasswordRoute
   '/status': typeof StatusRoute
   '/support': typeof SupportRoute
   '/tutorials': typeof TutorialsRoute
@@ -419,6 +428,7 @@ export interface FileRouteTypes {
     | '/control-panel'
     | '/faq'
     | '/mcp'
+    | '/reset-password'
     | '/status'
     | '/support'
     | '/tutorials'
@@ -462,6 +472,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/faq'
     | '/mcp'
+    | '/reset-password'
     | '/status'
     | '/support'
     | '/tutorials'
@@ -507,6 +518,7 @@ export interface FileRouteTypes {
     | '/control-panel'
     | '/faq'
     | '/mcp'
+    | '/reset-password'
     | '/status'
     | '/support'
     | '/tutorials'
@@ -553,6 +565,7 @@ export interface RootRouteChildren {
   ControlPanelRoute: typeof ControlPanelRouteWithChildren
   FaqRoute: typeof FaqRoute
   McpRoute: typeof McpRoute
+  ResetPasswordRoute: typeof ResetPasswordRoute
   StatusRoute: typeof StatusRoute
   SupportRoute: typeof SupportRoute
   TutorialsRoute: typeof TutorialsRoute
@@ -587,6 +600,13 @@ declare module '@tanstack/react-router' {
       path: '/status'
       fullPath: '/status'
       preLoaderRoute: typeof StatusRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/reset-password': {
+      id: '/reset-password'
+      path: '/reset-password'
+      fullPath: '/reset-password'
+      preLoaderRoute: typeof ResetPasswordRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/mcp': {
@@ -949,6 +969,7 @@ const rootRouteChildren: RootRouteChildren = {
   ControlPanelRoute: ControlPanelRouteWithChildren,
   FaqRoute: FaqRoute,
   McpRoute: McpRoute,
+  ResetPasswordRoute: ResetPasswordRoute,
   StatusRoute: StatusRoute,
   SupportRoute: SupportRoute,
   TutorialsRoute: TutorialsRoute,
