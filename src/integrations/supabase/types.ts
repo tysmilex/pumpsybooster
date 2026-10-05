@@ -97,21 +97,27 @@ export type Database = {
       }
       customer_profiles: {
         Row: {
+          avatar_url: string | null
           created_at: string
+          display_name: string | null
           notes: string | null
           status: Database["public"]["Enums"]["customer_status"]
           updated_at: string
           user_id: string
         }
         Insert: {
+          avatar_url?: string | null
           created_at?: string
+          display_name?: string | null
           notes?: string | null
           status?: Database["public"]["Enums"]["customer_status"]
           updated_at?: string
           user_id: string
         }
         Update: {
+          avatar_url?: string | null
           created_at?: string
+          display_name?: string | null
           notes?: string | null
           status?: Database["public"]["Enums"]["customer_status"]
           updated_at?: string
