@@ -19,6 +19,15 @@ export const Route = createFileRoute("/_authenticated")({
       await supabase.auth.signOut();
       throw redirect({ to: "/auth" });
     }
+    const { data: profile, error: profileError } = await supabase
+      .from("customer_profiles")
+      .select("status")
+      .eq("user_id", data.user.id)
+      .maybeSingle();
+    if (profileError || !profile || profile.status !== "active") {
+      await supabase.auth.signOut();
+      throw redirect({ to: "/auth" });
+    }
     return { user: data.user };
   },
   component: AuthenticatedShell,

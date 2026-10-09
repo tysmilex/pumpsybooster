@@ -75,7 +75,6 @@ function AccountPage() {
       const { error } = await supabase.from("customer_profiles").update({
         display_name: parsed.data.displayName || null,
         avatar_url: parsed.data.avatarUrl || null,
-        updated_at: new Date().toISOString(),
       }).eq("user_id", user.id);
       if (error) throw new Error(error.message);
       return parsed.data;
@@ -170,7 +169,7 @@ function AccountPage() {
               <form className="space-y-4" onSubmit={(event) => { event.preventDefault(); passwordMutation.mutate(); }}>
                 <div className="flex items-center gap-2 font-medium"><KeyRound className="h-4 w-4" /> Change password</div>
                 <div className="space-y-2"><Label htmlFor="current-password">Current password</Label><Input id="current-password" type="password" autoComplete="current-password" value={currentPassword} onChange={(event) => setCurrentPassword(event.target.value)} required /></div>
-                <div className="space-y-2"><Label htmlFor="new-password">New password</Label><Input id="new-password" type={passwordVisible ? "text" : "password"} autoComplete="new-password" minLength={8} maxLength={72} value={newPassword} onChange={(event) => setNewPassword(event.target.value)} required /><button type="button" onClick={() => setPasswordVisible((visible) => !visible)} className="text-xs text-primary underline underline-offset-4">{passwordVisible ? "Hide password" : "Show password"}</button></div>
+                <div className="space-y-2"><Label htmlFor="new-password">New password</Label><Input id="new-password" type={passwordVisible ? "text" : "password"} autoComplete="new-password" minLength={8} maxLength={72} value={newPassword} onChange={(event) => setNewPassword(event.target.value)} required /><Button type="button" variant="link" className="h-auto p-0 text-xs" onClick={() => setPasswordVisible((visible) => !visible)}>{passwordVisible ? "Hide password" : "Show password"}</Button></div>
                 <div className="space-y-2"><Label htmlFor="confirm-new-password">Confirm new password</Label><Input id="confirm-new-password" type="password" autoComplete="new-password" value={confirmPassword} onChange={(event) => setConfirmPassword(event.target.value)} required /></div>
                 <Button type="submit" variant="outline" disabled={passwordMutation.isPending}>
                   {passwordMutation.isPending ? <Loader2 className="animate-spin" /> : <KeyRound />} Update password
