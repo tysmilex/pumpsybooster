@@ -9,93 +9,54 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as IndexRouteImport } from './routes/index'
-import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
-import { Route as AboutRouteImport } from './routes/about'
-import { Route as AuthRouteImport } from './routes/auth'
-import { Route as ControlPanelRouteImport } from './routes/control-panel'
-import { Route as FaqRouteImport } from './routes/faq'
-import { Route as McpRouteImport } from './routes/mcp'
-import { Route as ResetPasswordRouteImport } from './routes/reset-password'
-import { Route as StatusRouteImport } from './routes/status'
-import { Route as SupportRouteImport } from './routes/support'
 import { Route as TutorialsRouteImport } from './routes/tutorials'
-import { Route as Char91DotmcpChar93ListToolsRouteImport } from './routes/[.mcp]/list-tools'
-import { Route as Char91DotwellKnownChar93OauthProtectedResourceRouteImport } from './routes/[.well-known]/oauth-protected-resource'
-import { Route as AuthenticatedAccountRouteImport } from './routes/_authenticated/account'
-import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
-import { Route as AuthenticatedAffiliatesRouteImport } from './routes/_authenticated/affiliates'
-import { Route as AuthenticatedApiRouteImport } from './routes/_authenticated/api'
-import { Route as AuthenticatedChildPanelRouteImport } from './routes/_authenticated/child-panel'
-import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
-import { Route as AuthenticatedMassOrderRouteImport } from './routes/_authenticated/mass-order'
-import { Route as AuthenticatedOrdersRouteImport } from './routes/_authenticated/orders'
-import { Route as AuthenticatedRequestServiceRouteImport } from './routes/_authenticated/request-service'
-import { Route as AuthenticatedServicesRouteImport } from './routes/_authenticated/services'
-import { Route as AuthenticatedServicesCatalogRouteImport } from './routes/_authenticated/services-catalog'
-import { Route as AuthenticatedTermsRouteImport } from './routes/_authenticated/terms'
-import { Route as AuthenticatedTicketsRouteImport } from './routes/_authenticated/tickets'
-import { Route as AuthenticatedUpdatesRouteImport } from './routes/_authenticated/updates'
-import { Route as AuthenticatedWalletRouteImport } from './routes/_authenticated/wallet'
+import { Route as SupportRouteImport } from './routes/support'
+import { Route as StatusRouteImport } from './routes/status'
+import { Route as ResetPasswordRouteImport } from './routes/reset-password'
+import { Route as McpRouteImport } from './routes/mcp'
+import { Route as FaqRouteImport } from './routes/faq'
+import { Route as ControlPanelRouteImport } from './routes/control-panel'
+import { Route as AuthRouteImport } from './routes/auth'
+import { Route as AboutRouteImport } from './routes/about'
+import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
+import { Route as IndexRouteImport } from './routes/index'
 import { Route as ControlPanelIndexRouteImport } from './routes/control-panel.index'
-import { Route as ControlPanelAlertsRouteImport } from './routes/control-panel.alerts'
-import { Route as ControlPanelAuditRouteImport } from './routes/control-panel.audit'
-import { Route as ControlPanelCatalogRouteImport } from './routes/control-panel.catalog'
-import { Route as ControlPanelCustomersRouteImport } from './routes/control-panel.customers'
-import { Route as ControlPanelFinancialsRouteImport } from './routes/control-panel.financials'
-import { Route as ControlPanelOrdersRouteImport } from './routes/control-panel.orders'
-import { Route as ControlPanelProvidersRouteImport } from './routes/control-panel.providers'
-import { Route as ControlPanelServicesRouteImport } from './routes/control-panel.services'
 import { Route as ControlPanelSettingsRouteImport } from './routes/control-panel.settings'
+import { Route as ControlPanelServicesRouteImport } from './routes/control-panel.services'
+import { Route as ControlPanelProvidersRouteImport } from './routes/control-panel.providers'
+import { Route as ControlPanelOrdersRouteImport } from './routes/control-panel.orders'
+import { Route as ControlPanelFinancialsRouteImport } from './routes/control-panel.financials'
+import { Route as ControlPanelCustomersRouteImport } from './routes/control-panel.customers'
+import { Route as ControlPanelCatalogRouteImport } from './routes/control-panel.catalog'
+import { Route as ControlPanelAuditRouteImport } from './routes/control-panel.audit'
+import { Route as ControlPanelAlertsRouteImport } from './routes/control-panel.alerts'
+import { Route as AuthenticatedWalletRouteImport } from './routes/_authenticated/wallet'
+import { Route as AuthenticatedUpdatesRouteImport } from './routes/_authenticated/updates'
+import { Route as AuthenticatedTicketsRouteImport } from './routes/_authenticated/tickets'
+import { Route as AuthenticatedTermsRouteImport } from './routes/_authenticated/terms'
+import { Route as AuthenticatedServicesCatalogRouteImport } from './routes/_authenticated/services-catalog'
+import { Route as AuthenticatedServicesRouteImport } from './routes/_authenticated/services'
+import { Route as AuthenticatedRequestServiceRouteImport } from './routes/_authenticated/request-service'
+import { Route as AuthenticatedOrdersRouteImport } from './routes/_authenticated/orders'
+import { Route as AuthenticatedMassOrderRouteImport } from './routes/_authenticated/mass-order'
+import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
+import { Route as AuthenticatedChildPanelRouteImport } from './routes/_authenticated/child-panel'
+import { Route as AuthenticatedApiRouteImport } from './routes/_authenticated/api'
+import { Route as AuthenticatedAffiliatesRouteImport } from './routes/_authenticated/affiliates'
+import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
+import { Route as AuthenticatedAccountRouteImport } from './routes/_authenticated/account'
+import { Route as Char91DotwellKnownChar93OauthProtectedResourceRouteImport } from './routes/[.well-known]/oauth-protected-resource'
+import { Route as Char91DotmcpChar93ListToolsRouteImport } from './routes/[.mcp]/list-tools'
 import { Route as Char91DotmcpChar93InvokeToolToolRouteImport } from './routes/[.mcp]/invoke-tool/$tool'
-import { Route as ApiPublicHooksPaystackRouteImport } from './routes/api/public/hooks/paystack'
-import { Route as ApiPublicHooksSyncOrdersRouteImport } from './routes/api/public/hooks/sync-orders'
-import { Route as ApiPublicHooksSyncProviderBalancesRouteImport } from './routes/api/public/hooks/sync-provider-balances'
-import { Route as ApiPublicHooksSyncProviderCatalogRouteImport } from './routes/api/public/hooks/sync-provider-catalog'
 import { Route as ApiPublicHooksSyncServicesRouteImport } from './routes/api/public/hooks/sync-services'
+import { Route as ApiPublicHooksSyncProviderCatalogRouteImport } from './routes/api/public/hooks/sync-provider-catalog'
+import { Route as ApiPublicHooksSyncProviderBalancesRouteImport } from './routes/api/public/hooks/sync-provider-balances'
+import { Route as ApiPublicHooksSyncOrdersRouteImport } from './routes/api/public/hooks/sync-orders'
+import { Route as ApiPublicHooksPaystackRouteImport } from './routes/api/public/hooks/paystack'
 
-const IndexRoute = IndexRouteImport.update({
-  id: '/',
-  path: '/',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
-  id: '/_authenticated',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AboutRoute = AboutRouteImport.update({
-  id: '/about',
-  path: '/about',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AuthRoute = AuthRouteImport.update({
-  id: '/auth',
-  path: '/auth',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ControlPanelRoute = ControlPanelRouteImport.update({
-  id: '/control-panel',
-  path: '/control-panel',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const FaqRoute = FaqRouteImport.update({
-  id: '/faq',
-  path: '/faq',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const McpRoute = McpRouteImport.update({
-  id: '/mcp',
-  path: '/mcp',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ResetPasswordRoute = ResetPasswordRouteImport.update({
-  id: '/reset-password',
-  path: '/reset-password',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const StatusRoute = StatusRouteImport.update({
-  id: '/status',
-  path: '/status',
+const TutorialsRoute = TutorialsRouteImport.update({
+  id: '/tutorials',
+  path: '/tutorials',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SupportRoute = SupportRouteImport.update({
@@ -103,72 +64,118 @@ const SupportRoute = SupportRouteImport.update({
   path: '/support',
   getParentRoute: () => rootRouteImport,
 } as any)
-const TutorialsRoute = TutorialsRouteImport.update({
-  id: '/tutorials',
-  path: '/tutorials',
+const StatusRoute = StatusRouteImport.update({
+  id: '/status',
+  path: '/status',
   getParentRoute: () => rootRouteImport,
 } as any)
-const Char91DotmcpChar93ListToolsRoute =
-  Char91DotmcpChar93ListToolsRouteImport.update({
-    id: '/.mcp/list-tools',
-    path: '/.mcp/list-tools',
-    getParentRoute: () => rootRouteImport,
-  } as any)
-const Char91DotwellKnownChar93OauthProtectedResourceRoute =
-  Char91DotwellKnownChar93OauthProtectedResourceRouteImport.update({
-    id: '/.well-known/oauth-protected-resource',
-    path: '/.well-known/oauth-protected-resource',
-    getParentRoute: () => rootRouteImport,
-  } as any)
-const AuthenticatedAccountRoute = AuthenticatedAccountRouteImport.update({
-  id: '/account',
-  path: '/account',
-  getParentRoute: () => AuthenticatedRouteRoute,
+const ResetPasswordRoute = ResetPasswordRouteImport.update({
+  id: '/reset-password',
+  path: '/reset-password',
+  getParentRoute: () => rootRouteImport,
 } as any)
-const AuthenticatedAdminRoute = AuthenticatedAdminRouteImport.update({
-  id: '/admin',
-  path: '/admin',
-  getParentRoute: () => AuthenticatedRouteRoute,
+const McpRoute = McpRouteImport.update({
+  id: '/mcp',
+  path: '/mcp',
+  getParentRoute: () => rootRouteImport,
 } as any)
-const AuthenticatedAffiliatesRoute = AuthenticatedAffiliatesRouteImport.update({
-  id: '/affiliates',
-  path: '/affiliates',
-  getParentRoute: () => AuthenticatedRouteRoute,
+const FaqRoute = FaqRouteImport.update({
+  id: '/faq',
+  path: '/faq',
+  getParentRoute: () => rootRouteImport,
 } as any)
-const AuthenticatedApiRoute = AuthenticatedApiRouteImport.update({
-  id: '/api',
-  path: '/api',
-  getParentRoute: () => AuthenticatedRouteRoute,
+const ControlPanelRoute = ControlPanelRouteImport.update({
+  id: '/control-panel',
+  path: '/control-panel',
+  getParentRoute: () => rootRouteImport,
 } as any)
-const AuthenticatedChildPanelRoute = AuthenticatedChildPanelRouteImport.update({
-  id: '/child-panel',
-  path: '/child-panel',
-  getParentRoute: () => AuthenticatedRouteRoute,
+const AuthRoute = AuthRouteImport.update({
+  id: '/auth',
+  path: '/auth',
+  getParentRoute: () => rootRouteImport,
 } as any)
-const AuthenticatedDashboardRoute = AuthenticatedDashboardRouteImport.update({
-  id: '/dashboard',
-  path: '/dashboard',
-  getParentRoute: () => AuthenticatedRouteRoute,
+const AboutRoute = AboutRouteImport.update({
+  id: '/about',
+  path: '/about',
+  getParentRoute: () => rootRouteImport,
 } as any)
-const AuthenticatedMassOrderRoute = AuthenticatedMassOrderRouteImport.update({
-  id: '/mass-order',
-  path: '/mass-order',
-  getParentRoute: () => AuthenticatedRouteRoute,
+const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
+  id: '/_authenticated',
+  getParentRoute: () => rootRouteImport,
 } as any)
-const AuthenticatedOrdersRoute = AuthenticatedOrdersRouteImport.update({
-  id: '/orders',
-  path: '/orders',
-  getParentRoute: () => AuthenticatedRouteRoute,
+const IndexRoute = IndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => rootRouteImport,
 } as any)
-const AuthenticatedRequestServiceRoute =
-  AuthenticatedRequestServiceRouteImport.update({
-    id: '/request-service',
-    path: '/request-service',
-    getParentRoute: () => AuthenticatedRouteRoute,
-  } as any)
-const AuthenticatedServicesRoute = AuthenticatedServicesRouteImport.update({
+const ControlPanelIndexRoute = ControlPanelIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => ControlPanelRoute,
+} as any)
+const ControlPanelSettingsRoute = ControlPanelSettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
+  getParentRoute: () => ControlPanelRoute,
+} as any)
+const ControlPanelServicesRoute = ControlPanelServicesRouteImport.update({
   id: '/services',
   path: '/services',
+  getParentRoute: () => ControlPanelRoute,
+} as any)
+const ControlPanelProvidersRoute = ControlPanelProvidersRouteImport.update({
+  id: '/providers',
+  path: '/providers',
+  getParentRoute: () => ControlPanelRoute,
+} as any)
+const ControlPanelOrdersRoute = ControlPanelOrdersRouteImport.update({
+  id: '/orders',
+  path: '/orders',
+  getParentRoute: () => ControlPanelRoute,
+} as any)
+const ControlPanelFinancialsRoute = ControlPanelFinancialsRouteImport.update({
+  id: '/financials',
+  path: '/financials',
+  getParentRoute: () => ControlPanelRoute,
+} as any)
+const ControlPanelCustomersRoute = ControlPanelCustomersRouteImport.update({
+  id: '/customers',
+  path: '/customers',
+  getParentRoute: () => ControlPanelRoute,
+} as any)
+const ControlPanelCatalogRoute = ControlPanelCatalogRouteImport.update({
+  id: '/catalog',
+  path: '/catalog',
+  getParentRoute: () => ControlPanelRoute,
+} as any)
+const ControlPanelAuditRoute = ControlPanelAuditRouteImport.update({
+  id: '/audit',
+  path: '/audit',
+  getParentRoute: () => ControlPanelRoute,
+} as any)
+const ControlPanelAlertsRoute = ControlPanelAlertsRouteImport.update({
+  id: '/alerts',
+  path: '/alerts',
+  getParentRoute: () => ControlPanelRoute,
+} as any)
+const AuthenticatedWalletRoute = AuthenticatedWalletRouteImport.update({
+  id: '/wallet',
+  path: '/wallet',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedUpdatesRoute = AuthenticatedUpdatesRouteImport.update({
+  id: '/updates',
+  path: '/updates',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedTicketsRoute = AuthenticatedTicketsRouteImport.update({
+  id: '/tickets',
+  path: '/tickets',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedTermsRoute = AuthenticatedTermsRouteImport.update({
+  id: '/terms',
+  path: '/terms',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthenticatedServicesCatalogRoute =
@@ -177,103 +184,73 @@ const AuthenticatedServicesCatalogRoute =
     path: '/services-catalog',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
-const AuthenticatedTermsRoute = AuthenticatedTermsRouteImport.update({
-  id: '/terms',
-  path: '/terms',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
-const AuthenticatedTicketsRoute = AuthenticatedTicketsRouteImport.update({
-  id: '/tickets',
-  path: '/tickets',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
-const AuthenticatedUpdatesRoute = AuthenticatedUpdatesRouteImport.update({
-  id: '/updates',
-  path: '/updates',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
-const AuthenticatedWalletRoute = AuthenticatedWalletRouteImport.update({
-  id: '/wallet',
-  path: '/wallet',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
-const ControlPanelIndexRoute = ControlPanelIndexRouteImport.update({
-  id: '/',
-  path: '/',
-  getParentRoute: () => ControlPanelRoute,
-} as any)
-const ControlPanelAlertsRoute = ControlPanelAlertsRouteImport.update({
-  id: '/alerts',
-  path: '/alerts',
-  getParentRoute: () => ControlPanelRoute,
-} as any)
-const ControlPanelAuditRoute = ControlPanelAuditRouteImport.update({
-  id: '/audit',
-  path: '/audit',
-  getParentRoute: () => ControlPanelRoute,
-} as any)
-const ControlPanelCatalogRoute = ControlPanelCatalogRouteImport.update({
-  id: '/catalog',
-  path: '/catalog',
-  getParentRoute: () => ControlPanelRoute,
-} as any)
-const ControlPanelCustomersRoute = ControlPanelCustomersRouteImport.update({
-  id: '/customers',
-  path: '/customers',
-  getParentRoute: () => ControlPanelRoute,
-} as any)
-const ControlPanelFinancialsRoute = ControlPanelFinancialsRouteImport.update({
-  id: '/financials',
-  path: '/financials',
-  getParentRoute: () => ControlPanelRoute,
-} as any)
-const ControlPanelOrdersRoute = ControlPanelOrdersRouteImport.update({
-  id: '/orders',
-  path: '/orders',
-  getParentRoute: () => ControlPanelRoute,
-} as any)
-const ControlPanelProvidersRoute = ControlPanelProvidersRouteImport.update({
-  id: '/providers',
-  path: '/providers',
-  getParentRoute: () => ControlPanelRoute,
-} as any)
-const ControlPanelServicesRoute = ControlPanelServicesRouteImport.update({
+const AuthenticatedServicesRoute = AuthenticatedServicesRouteImport.update({
   id: '/services',
   path: '/services',
-  getParentRoute: () => ControlPanelRoute,
+  getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
-const ControlPanelSettingsRoute = ControlPanelSettingsRouteImport.update({
-  id: '/settings',
-  path: '/settings',
-  getParentRoute: () => ControlPanelRoute,
+const AuthenticatedRequestServiceRoute =
+  AuthenticatedRequestServiceRouteImport.update({
+    id: '/request-service',
+    path: '/request-service',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedOrdersRoute = AuthenticatedOrdersRouteImport.update({
+  id: '/orders',
+  path: '/orders',
+  getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedMassOrderRoute = AuthenticatedMassOrderRouteImport.update({
+  id: '/mass-order',
+  path: '/mass-order',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedDashboardRoute = AuthenticatedDashboardRouteImport.update({
+  id: '/dashboard',
+  path: '/dashboard',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedChildPanelRoute = AuthenticatedChildPanelRouteImport.update({
+  id: '/child-panel',
+  path: '/child-panel',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedApiRoute = AuthenticatedApiRouteImport.update({
+  id: '/api',
+  path: '/api',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedAffiliatesRoute = AuthenticatedAffiliatesRouteImport.update({
+  id: '/affiliates',
+  path: '/affiliates',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedAdminRoute = AuthenticatedAdminRouteImport.update({
+  id: '/admin',
+  path: '/admin',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedAccountRoute = AuthenticatedAccountRouteImport.update({
+  id: '/account',
+  path: '/account',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const Char91DotwellKnownChar93OauthProtectedResourceRoute =
+  Char91DotwellKnownChar93OauthProtectedResourceRouteImport.update({
+    id: '/.well-known/oauth-protected-resource',
+    path: '/.well-known/oauth-protected-resource',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const Char91DotmcpChar93ListToolsRoute =
+  Char91DotmcpChar93ListToolsRouteImport.update({
+    id: '/.mcp/list-tools',
+    path: '/.mcp/list-tools',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const Char91DotmcpChar93InvokeToolToolRoute =
   Char91DotmcpChar93InvokeToolToolRouteImport.update({
     id: '/.mcp/invoke-tool/$tool',
     path: '/.mcp/invoke-tool/$tool',
-    getParentRoute: () => rootRouteImport,
-  } as any)
-const ApiPublicHooksPaystackRoute = ApiPublicHooksPaystackRouteImport.update({
-  id: '/api/public/hooks/paystack',
-  path: '/api/public/hooks/paystack',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ApiPublicHooksSyncOrdersRoute =
-  ApiPublicHooksSyncOrdersRouteImport.update({
-    id: '/api/public/hooks/sync-orders',
-    path: '/api/public/hooks/sync-orders',
-    getParentRoute: () => rootRouteImport,
-  } as any)
-const ApiPublicHooksSyncProviderBalancesRoute =
-  ApiPublicHooksSyncProviderBalancesRouteImport.update({
-    id: '/api/public/hooks/sync-provider-balances',
-    path: '/api/public/hooks/sync-provider-balances',
-    getParentRoute: () => rootRouteImport,
-  } as any)
-const ApiPublicHooksSyncProviderCatalogRoute =
-  ApiPublicHooksSyncProviderCatalogRouteImport.update({
-    id: '/api/public/hooks/sync-provider-catalog',
-    path: '/api/public/hooks/sync-provider-catalog',
     getParentRoute: () => rootRouteImport,
   } as any)
 const ApiPublicHooksSyncServicesRoute =
@@ -282,6 +259,29 @@ const ApiPublicHooksSyncServicesRoute =
     path: '/api/public/hooks/sync-services',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiPublicHooksSyncProviderCatalogRoute =
+  ApiPublicHooksSyncProviderCatalogRouteImport.update({
+    id: '/api/public/hooks/sync-provider-catalog',
+    path: '/api/public/hooks/sync-provider-catalog',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiPublicHooksSyncProviderBalancesRoute =
+  ApiPublicHooksSyncProviderBalancesRouteImport.update({
+    id: '/api/public/hooks/sync-provider-balances',
+    path: '/api/public/hooks/sync-provider-balances',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiPublicHooksSyncOrdersRoute =
+  ApiPublicHooksSyncOrdersRouteImport.update({
+    id: '/api/public/hooks/sync-orders',
+    path: '/api/public/hooks/sync-orders',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiPublicHooksPaystackRoute = ApiPublicHooksPaystackRouteImport.update({
+  id: '/api/public/hooks/paystack',
+  path: '/api/public/hooks/paystack',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -581,67 +581,11 @@ export interface RootRouteChildren {
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/': {
-      id: '/'
-      path: '/'
-      fullPath: '/'
-      preLoaderRoute: typeof IndexRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/_authenticated': {
-      id: '/_authenticated'
-      path: ''
-      fullPath: '/'
-      preLoaderRoute: typeof AuthenticatedRouteRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/about': {
-      id: '/about'
-      path: '/about'
-      fullPath: '/about'
-      preLoaderRoute: typeof AboutRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/auth': {
-      id: '/auth'
-      path: '/auth'
-      fullPath: '/auth'
-      preLoaderRoute: typeof AuthRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/control-panel': {
-      id: '/control-panel'
-      path: '/control-panel'
-      fullPath: '/control-panel'
-      preLoaderRoute: typeof ControlPanelRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/faq': {
-      id: '/faq'
-      path: '/faq'
-      fullPath: '/faq'
-      preLoaderRoute: typeof FaqRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/mcp': {
-      id: '/mcp'
-      path: '/mcp'
-      fullPath: '/mcp'
-      preLoaderRoute: typeof McpRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/reset-password': {
-      id: '/reset-password'
-      path: '/reset-password'
-      fullPath: '/reset-password'
-      preLoaderRoute: typeof ResetPasswordRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/status': {
-      id: '/status'
-      path: '/status'
-      fullPath: '/status'
-      preLoaderRoute: typeof StatusRouteImport
+    '/tutorials': {
+      id: '/tutorials'
+      path: '/tutorials'
+      fullPath: '/tutorials'
+      preLoaderRoute: typeof TutorialsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/support': {
@@ -651,193 +595,74 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SupportRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/tutorials': {
-      id: '/tutorials'
-      path: '/tutorials'
-      fullPath: '/tutorials'
-      preLoaderRoute: typeof TutorialsRouteImport
+    '/status': {
+      id: '/status'
+      path: '/status'
+      fullPath: '/status'
+      preLoaderRoute: typeof StatusRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/.mcp/list-tools': {
-      id: '/.mcp/list-tools'
-      path: '/.mcp/list-tools'
-      fullPath: '/.mcp/list-tools'
-      preLoaderRoute: typeof Char91DotmcpChar93ListToolsRouteImport
+    '/reset-password': {
+      id: '/reset-password'
+      path: '/reset-password'
+      fullPath: '/reset-password'
+      preLoaderRoute: typeof ResetPasswordRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/.well-known/oauth-protected-resource': {
-      id: '/.well-known/oauth-protected-resource'
-      path: '/.well-known/oauth-protected-resource'
-      fullPath: '/.well-known/oauth-protected-resource'
-      preLoaderRoute: typeof Char91DotwellKnownChar93OauthProtectedResourceRouteImport
+    '/mcp': {
+      id: '/mcp'
+      path: '/mcp'
+      fullPath: '/mcp'
+      preLoaderRoute: typeof McpRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/_authenticated/account': {
-      id: '/_authenticated/account'
-      path: '/account'
-      fullPath: '/account'
-      preLoaderRoute: typeof AuthenticatedAccountRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
+    '/faq': {
+      id: '/faq'
+      path: '/faq'
+      fullPath: '/faq'
+      preLoaderRoute: typeof FaqRouteImport
+      parentRoute: typeof rootRouteImport
     }
-    '/_authenticated/admin': {
-      id: '/_authenticated/admin'
-      path: '/admin'
-      fullPath: '/admin'
-      preLoaderRoute: typeof AuthenticatedAdminRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
+    '/control-panel': {
+      id: '/control-panel'
+      path: '/control-panel'
+      fullPath: '/control-panel'
+      preLoaderRoute: typeof ControlPanelRouteImport
+      parentRoute: typeof rootRouteImport
     }
-    '/_authenticated/affiliates': {
-      id: '/_authenticated/affiliates'
-      path: '/affiliates'
-      fullPath: '/affiliates'
-      preLoaderRoute: typeof AuthenticatedAffiliatesRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
+    '/auth': {
+      id: '/auth'
+      path: '/auth'
+      fullPath: '/auth'
+      preLoaderRoute: typeof AuthRouteImport
+      parentRoute: typeof rootRouteImport
     }
-    '/_authenticated/api': {
-      id: '/_authenticated/api'
-      path: '/api'
-      fullPath: '/api'
-      preLoaderRoute: typeof AuthenticatedApiRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
+    '/about': {
+      id: '/about'
+      path: '/about'
+      fullPath: '/about'
+      preLoaderRoute: typeof AboutRouteImport
+      parentRoute: typeof rootRouteImport
     }
-    '/_authenticated/child-panel': {
-      id: '/_authenticated/child-panel'
-      path: '/child-panel'
-      fullPath: '/child-panel'
-      preLoaderRoute: typeof AuthenticatedChildPanelRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
+    '/_authenticated': {
+      id: '/_authenticated'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof AuthenticatedRouteRouteImport
+      parentRoute: typeof rootRouteImport
     }
-    '/_authenticated/dashboard': {
-      id: '/_authenticated/dashboard'
-      path: '/dashboard'
-      fullPath: '/dashboard'
-      preLoaderRoute: typeof AuthenticatedDashboardRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/mass-order': {
-      id: '/_authenticated/mass-order'
-      path: '/mass-order'
-      fullPath: '/mass-order'
-      preLoaderRoute: typeof AuthenticatedMassOrderRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/orders': {
-      id: '/_authenticated/orders'
-      path: '/orders'
-      fullPath: '/orders'
-      preLoaderRoute: typeof AuthenticatedOrdersRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/request-service': {
-      id: '/_authenticated/request-service'
-      path: '/request-service'
-      fullPath: '/request-service'
-      preLoaderRoute: typeof AuthenticatedRequestServiceRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/services': {
-      id: '/_authenticated/services'
-      path: '/services'
-      fullPath: '/services'
-      preLoaderRoute: typeof AuthenticatedServicesRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/services-catalog': {
-      id: '/_authenticated/services-catalog'
-      path: '/services-catalog'
-      fullPath: '/services-catalog'
-      preLoaderRoute: typeof AuthenticatedServicesCatalogRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/terms': {
-      id: '/_authenticated/terms'
-      path: '/terms'
-      fullPath: '/terms'
-      preLoaderRoute: typeof AuthenticatedTermsRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/tickets': {
-      id: '/_authenticated/tickets'
-      path: '/tickets'
-      fullPath: '/tickets'
-      preLoaderRoute: typeof AuthenticatedTicketsRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/updates': {
-      id: '/_authenticated/updates'
-      path: '/updates'
-      fullPath: '/updates'
-      preLoaderRoute: typeof AuthenticatedUpdatesRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/wallet': {
-      id: '/_authenticated/wallet'
-      path: '/wallet'
-      fullPath: '/wallet'
-      preLoaderRoute: typeof AuthenticatedWalletRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
+    '/': {
+      id: '/'
+      path: '/'
+      fullPath: '/'
+      preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/control-panel/': {
       id: '/control-panel/'
       path: '/'
       fullPath: '/control-panel/'
       preLoaderRoute: typeof ControlPanelIndexRouteImport
-      parentRoute: typeof ControlPanelRoute
-    }
-    '/control-panel/alerts': {
-      id: '/control-panel/alerts'
-      path: '/alerts'
-      fullPath: '/control-panel/alerts'
-      preLoaderRoute: typeof ControlPanelAlertsRouteImport
-      parentRoute: typeof ControlPanelRoute
-    }
-    '/control-panel/audit': {
-      id: '/control-panel/audit'
-      path: '/audit'
-      fullPath: '/control-panel/audit'
-      preLoaderRoute: typeof ControlPanelAuditRouteImport
-      parentRoute: typeof ControlPanelRoute
-    }
-    '/control-panel/catalog': {
-      id: '/control-panel/catalog'
-      path: '/catalog'
-      fullPath: '/control-panel/catalog'
-      preLoaderRoute: typeof ControlPanelCatalogRouteImport
-      parentRoute: typeof ControlPanelRoute
-    }
-    '/control-panel/customers': {
-      id: '/control-panel/customers'
-      path: '/customers'
-      fullPath: '/control-panel/customers'
-      preLoaderRoute: typeof ControlPanelCustomersRouteImport
-      parentRoute: typeof ControlPanelRoute
-    }
-    '/control-panel/financials': {
-      id: '/control-panel/financials'
-      path: '/financials'
-      fullPath: '/control-panel/financials'
-      preLoaderRoute: typeof ControlPanelFinancialsRouteImport
-      parentRoute: typeof ControlPanelRoute
-    }
-    '/control-panel/orders': {
-      id: '/control-panel/orders'
-      path: '/orders'
-      fullPath: '/control-panel/orders'
-      preLoaderRoute: typeof ControlPanelOrdersRouteImport
-      parentRoute: typeof ControlPanelRoute
-    }
-    '/control-panel/providers': {
-      id: '/control-panel/providers'
-      path: '/providers'
-      fullPath: '/control-panel/providers'
-      preLoaderRoute: typeof ControlPanelProvidersRouteImport
-      parentRoute: typeof ControlPanelRoute
-    }
-    '/control-panel/services': {
-      id: '/control-panel/services'
-      path: '/services'
-      fullPath: '/control-panel/services'
-      preLoaderRoute: typeof ControlPanelServicesRouteImport
       parentRoute: typeof ControlPanelRoute
     }
     '/control-panel/settings': {
@@ -847,6 +672,181 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ControlPanelSettingsRouteImport
       parentRoute: typeof ControlPanelRoute
     }
+    '/control-panel/services': {
+      id: '/control-panel/services'
+      path: '/services'
+      fullPath: '/control-panel/services'
+      preLoaderRoute: typeof ControlPanelServicesRouteImport
+      parentRoute: typeof ControlPanelRoute
+    }
+    '/control-panel/providers': {
+      id: '/control-panel/providers'
+      path: '/providers'
+      fullPath: '/control-panel/providers'
+      preLoaderRoute: typeof ControlPanelProvidersRouteImport
+      parentRoute: typeof ControlPanelRoute
+    }
+    '/control-panel/orders': {
+      id: '/control-panel/orders'
+      path: '/orders'
+      fullPath: '/control-panel/orders'
+      preLoaderRoute: typeof ControlPanelOrdersRouteImport
+      parentRoute: typeof ControlPanelRoute
+    }
+    '/control-panel/financials': {
+      id: '/control-panel/financials'
+      path: '/financials'
+      fullPath: '/control-panel/financials'
+      preLoaderRoute: typeof ControlPanelFinancialsRouteImport
+      parentRoute: typeof ControlPanelRoute
+    }
+    '/control-panel/customers': {
+      id: '/control-panel/customers'
+      path: '/customers'
+      fullPath: '/control-panel/customers'
+      preLoaderRoute: typeof ControlPanelCustomersRouteImport
+      parentRoute: typeof ControlPanelRoute
+    }
+    '/control-panel/catalog': {
+      id: '/control-panel/catalog'
+      path: '/catalog'
+      fullPath: '/control-panel/catalog'
+      preLoaderRoute: typeof ControlPanelCatalogRouteImport
+      parentRoute: typeof ControlPanelRoute
+    }
+    '/control-panel/audit': {
+      id: '/control-panel/audit'
+      path: '/audit'
+      fullPath: '/control-panel/audit'
+      preLoaderRoute: typeof ControlPanelAuditRouteImport
+      parentRoute: typeof ControlPanelRoute
+    }
+    '/control-panel/alerts': {
+      id: '/control-panel/alerts'
+      path: '/alerts'
+      fullPath: '/control-panel/alerts'
+      preLoaderRoute: typeof ControlPanelAlertsRouteImport
+      parentRoute: typeof ControlPanelRoute
+    }
+    '/_authenticated/wallet': {
+      id: '/_authenticated/wallet'
+      path: '/wallet'
+      fullPath: '/wallet'
+      preLoaderRoute: typeof AuthenticatedWalletRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/updates': {
+      id: '/_authenticated/updates'
+      path: '/updates'
+      fullPath: '/updates'
+      preLoaderRoute: typeof AuthenticatedUpdatesRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/tickets': {
+      id: '/_authenticated/tickets'
+      path: '/tickets'
+      fullPath: '/tickets'
+      preLoaderRoute: typeof AuthenticatedTicketsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/terms': {
+      id: '/_authenticated/terms'
+      path: '/terms'
+      fullPath: '/terms'
+      preLoaderRoute: typeof AuthenticatedTermsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/services-catalog': {
+      id: '/_authenticated/services-catalog'
+      path: '/services-catalog'
+      fullPath: '/services-catalog'
+      preLoaderRoute: typeof AuthenticatedServicesCatalogRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/services': {
+      id: '/_authenticated/services'
+      path: '/services'
+      fullPath: '/services'
+      preLoaderRoute: typeof AuthenticatedServicesRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/request-service': {
+      id: '/_authenticated/request-service'
+      path: '/request-service'
+      fullPath: '/request-service'
+      preLoaderRoute: typeof AuthenticatedRequestServiceRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/orders': {
+      id: '/_authenticated/orders'
+      path: '/orders'
+      fullPath: '/orders'
+      preLoaderRoute: typeof AuthenticatedOrdersRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/mass-order': {
+      id: '/_authenticated/mass-order'
+      path: '/mass-order'
+      fullPath: '/mass-order'
+      preLoaderRoute: typeof AuthenticatedMassOrderRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/dashboard': {
+      id: '/_authenticated/dashboard'
+      path: '/dashboard'
+      fullPath: '/dashboard'
+      preLoaderRoute: typeof AuthenticatedDashboardRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/child-panel': {
+      id: '/_authenticated/child-panel'
+      path: '/child-panel'
+      fullPath: '/child-panel'
+      preLoaderRoute: typeof AuthenticatedChildPanelRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/api': {
+      id: '/_authenticated/api'
+      path: '/api'
+      fullPath: '/api'
+      preLoaderRoute: typeof AuthenticatedApiRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/affiliates': {
+      id: '/_authenticated/affiliates'
+      path: '/affiliates'
+      fullPath: '/affiliates'
+      preLoaderRoute: typeof AuthenticatedAffiliatesRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/admin': {
+      id: '/_authenticated/admin'
+      path: '/admin'
+      fullPath: '/admin'
+      preLoaderRoute: typeof AuthenticatedAdminRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/account': {
+      id: '/_authenticated/account'
+      path: '/account'
+      fullPath: '/account'
+      preLoaderRoute: typeof AuthenticatedAccountRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/.well-known/oauth-protected-resource': {
+      id: '/.well-known/oauth-protected-resource'
+      path: '/.well-known/oauth-protected-resource'
+      fullPath: '/.well-known/oauth-protected-resource'
+      preLoaderRoute: typeof Char91DotwellKnownChar93OauthProtectedResourceRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/.mcp/list-tools': {
+      id: '/.mcp/list-tools'
+      path: '/.mcp/list-tools'
+      fullPath: '/.mcp/list-tools'
+      preLoaderRoute: typeof Char91DotmcpChar93ListToolsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/.mcp/invoke-tool/$tool': {
       id: '/.mcp/invoke-tool/$tool'
       path: '/.mcp/invoke-tool/$tool'
@@ -854,25 +854,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof Char91DotmcpChar93InvokeToolToolRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/api/public/hooks/paystack': {
-      id: '/api/public/hooks/paystack'
-      path: '/api/public/hooks/paystack'
-      fullPath: '/api/public/hooks/paystack'
-      preLoaderRoute: typeof ApiPublicHooksPaystackRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/public/hooks/sync-orders': {
-      id: '/api/public/hooks/sync-orders'
-      path: '/api/public/hooks/sync-orders'
-      fullPath: '/api/public/hooks/sync-orders'
-      preLoaderRoute: typeof ApiPublicHooksSyncOrdersRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/public/hooks/sync-provider-balances': {
-      id: '/api/public/hooks/sync-provider-balances'
-      path: '/api/public/hooks/sync-provider-balances'
-      fullPath: '/api/public/hooks/sync-provider-balances'
-      preLoaderRoute: typeof ApiPublicHooksSyncProviderBalancesRouteImport
+    '/api/public/hooks/sync-services': {
+      id: '/api/public/hooks/sync-services'
+      path: '/api/public/hooks/sync-services'
+      fullPath: '/api/public/hooks/sync-services'
+      preLoaderRoute: typeof ApiPublicHooksSyncServicesRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/public/hooks/sync-provider-catalog': {
@@ -882,11 +868,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicHooksSyncProviderCatalogRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/api/public/hooks/sync-services': {
-      id: '/api/public/hooks/sync-services'
-      path: '/api/public/hooks/sync-services'
-      fullPath: '/api/public/hooks/sync-services'
-      preLoaderRoute: typeof ApiPublicHooksSyncServicesRouteImport
+    '/api/public/hooks/sync-provider-balances': {
+      id: '/api/public/hooks/sync-provider-balances'
+      path: '/api/public/hooks/sync-provider-balances'
+      fullPath: '/api/public/hooks/sync-provider-balances'
+      preLoaderRoute: typeof ApiPublicHooksSyncProviderBalancesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/hooks/sync-orders': {
+      id: '/api/public/hooks/sync-orders'
+      path: '/api/public/hooks/sync-orders'
+      fullPath: '/api/public/hooks/sync-orders'
+      preLoaderRoute: typeof ApiPublicHooksSyncOrdersRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/hooks/paystack': {
+      id: '/api/public/hooks/paystack'
+      path: '/api/public/hooks/paystack'
+      fullPath: '/api/public/hooks/paystack'
+      preLoaderRoute: typeof ApiPublicHooksPaystackRouteImport
       parentRoute: typeof rootRouteImport
     }
   }
