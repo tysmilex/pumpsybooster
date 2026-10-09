@@ -75,7 +75,6 @@ function AccountPage() {
       const { error } = await supabase.from("customer_profiles").update({
         display_name: parsed.data.displayName || null,
         avatar_url: parsed.data.avatarUrl || null,
-        updated_at: new Date().toISOString(),
       }).eq("user_id", user.id);
       if (error) throw new Error(error.message);
       return parsed.data;
